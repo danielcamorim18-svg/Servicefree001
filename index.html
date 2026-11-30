@@ -18,53 +18,53 @@
   <style>
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #0c0805;
+      background-color: #07090f;
     }
     .font-display {
       font-family: 'Playfair Display', serif;
     }
     .bar-bg {
-      background-image: url('https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=1920&q=85');
+      background-image: url('image_generation_content/11783863156647540669');
       background-size: cover;
       background-position: center;
       background-attachment: fixed;
     }
     .glass-btn {
-      background: rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(12, 16, 26, 0.58);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.24);
       transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
     }
     .glass-btn:hover {
-      background: rgba(255, 255, 255, 0.16);
-      border-color: rgba(245, 194, 107, 0.75);
-      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.6), 0 0 25px rgba(245, 194, 107, 0.18);
+      background: rgba(24, 28, 42, 0.72);
+      border-color: rgba(245, 194, 107, 0.78);
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.75), 0 0 25px rgba(245, 194, 107, 0.22);
     }
     .glass-panel {
-      background: rgba(15, 10, 7, 0.65);
+      background: rgba(10, 13, 22, 0.72);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(255, 255, 255, 0.18);
     }
     .glass-input {
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       color: #ffffff;
       transition: all 0.2s ease;
     }
     .glass-input:focus {
       outline: none;
-      background: rgba(255, 255, 255, 0.12);
-      border-color: rgba(245, 194, 107, 0.8);
+      background: rgba(255, 255, 255, 0.13);
+      border-color: rgba(245, 194, 107, 0.85);
     }
     .glass-input option {
-      background-color: #1c130d;
+      background-color: #121622;
       color: #ffffff;
     }
     .tab-active {
-      background: rgba(245, 194, 107, 0.2);
-      border-color: rgba(245, 194, 107, 0.75);
+      background: rgba(245, 194, 107, 0.22);
+      border-color: rgba(245, 194, 107, 0.8);
       color: #fde68a;
     }
     .fade-in {
@@ -79,57 +79,65 @@
 <body class="bar-bg min-h-screen text-white relative selection:bg-amber-500/30">
 
   <!-- Sombras suaves nas bordas preservando a visibilidade do fundo -->
-  <div class="fixed inset-0 bg-gradient-to-b from-black/65 via-black/15 to-black/75 pointer-events-none z-0"></div>
+  <div class="fixed inset-0 bg-gradient-to-b from-black/55 via-black/15 to-black/75 pointer-events-none z-0"></div>
   <div class="fixed inset-0 bg-[radial-gradient(circle_at_center,transparent_35%,rgba(0,0,0,0.55)_100%)] pointer-events-none z-0"></div>
 
   <!-- ==================== TELA 1: INÍCIO ==================== -->
-  <div id="view-home" class="relative z-10 min-h-screen flex flex-col justify-between px-5 py-8 sm:px-8 sm:py-10">
+  <div id="view-home" class="relative z-10 min-h-screen flex flex-col justify-between px-4 py-5 sm:px-8 sm:py-8">
 
-    <!-- Cabeçalho com o nome Servicefree em destaque -->
-    <header class="w-full max-w-4xl mx-auto text-center pt-2 sm:pt-4 fade-in">
-      <div class="inline-flex items-center gap-3 mb-2">
-        <span class="h-[1px] w-7 bg-amber-300/60"></span>
-        <span class="text-[11px] sm:text-xs uppercase tracking-[0.32em] text-amber-200/90 font-medium">
+    <!-- Topo: Botão Admin no cantinho superior direito + Título Servicefree -->
+    <header class="w-full max-w-5xl mx-auto fade-in">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span class="text-[11px] sm:text-xs uppercase tracking-[0.26em] text-amber-200/90 font-medium drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
           Serviços Gerais &bull; Negócios &bull; Eventos
         </span>
-        <span class="h-[1px] w-7 bg-amber-300/60"></span>
+
+        <button onclick="openAdminModal()" title="Área do Administrador" class="glass-btn px-3 py-1.5 rounded-full flex items-center gap-1.5 text-[11px] text-stone-200/90 hover:text-amber-200 cursor-pointer shrink-0">
+          <i data-lucide="lock" class="w-3.5 h-3.5 text-amber-300/90"></i>
+          <span>Admin</span>
+        </button>
       </div>
 
-      <h1 class="font-display text-5xl sm:text-7xl md:text-8xl font-bold tracking-tight text-white drop-shadow-[0_6px_28px_rgba(0,0,0,0.85)]">
-        Service<span class="text-amber-300 italic font-semibold">free</span>
-      </h1>
+      <div class="text-center pt-1 sm:pt-2">
+        <h1 class="font-display text-5xl sm:text-7xl md:text-8xl font-bold tracking-tight text-white drop-shadow-[0_6px_28px_rgba(0,0,0,0.9)]">
+          Service<span class="text-amber-300 italic font-semibold">free</span>
+        </h1>
 
-      <p class="mt-3 text-sm sm:text-base text-stone-200/90 max-w-lg mx-auto font-light drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
-        A conexão imediata entre negócios, estabelecimentos e prestadores de vários segmentos de serviço.
-      </p>
+        <p class="mt-2 text-sm sm:text-base text-stone-100/95 max-w-lg mx-auto font-light drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
+          A conexão imediata entre negócios, estabelecimentos e prestadores de vários segmentos de serviço.
+        </p>
+      </div>
     </header>
 
-    <!-- Dois botões principais translúcidos -->
-    <main class="w-full max-w-2xl mx-auto my-auto py-8 fade-in">
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-7">
+    <!-- Espaçador central para destacar o fundo -->
+    <div class="flex-1 min-h-[120px] sm:min-h-[180px] pointer-events-none"></div>
+
+    <!-- Dois botões principais na parte de baixo -->
+    <main class="w-full max-w-2xl mx-auto pb-4 fade-in">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
 
         <!-- Botão 1: Empresas e Negócios -->
-        <button onclick="openSection('bars')" class="glass-btn group rounded-3xl p-7 sm:p-9 flex flex-col items-center justify-center text-center min-h-[190px] sm:min-h-[225px] cursor-pointer">
-          <div class="w-14 h-14 rounded-2xl bg-white/10 border border-amber-300/40 flex items-center justify-center mb-4 group-hover:bg-amber-400/20 group-hover:border-amber-300/70 transition-colors">
-            <i data-lucide="briefcase" class="w-7 h-7 text-amber-300"></i>
+        <button onclick="openSection('bars')" class="glass-btn group rounded-3xl p-6 sm:p-7 flex flex-col items-center justify-center text-center min-h-[160px] sm:min-h-[185px] cursor-pointer">
+          <div class="w-12 h-12 rounded-2xl bg-white/10 border border-amber-300/45 flex items-center justify-center mb-3 group-hover:bg-amber-400/20 group-hover:border-amber-300/75 transition-colors">
+            <i data-lucide="briefcase" class="w-6 h-6 text-amber-300"></i>
           </div>
-          <span class="text-xl sm:text-2xl font-bold tracking-wide text-amber-300 group-hover:text-amber-200 drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">
+          <span class="text-lg sm:text-xl font-bold tracking-wide text-amber-300 group-hover:text-amber-200 drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">
             Empresas e Negócios
           </span>
-          <span class="mt-2 text-xs sm:text-sm text-stone-200/90 font-light">
+          <span class="mt-1.5 text-xs sm:text-sm text-stone-200/90 font-light">
             Anuncie vagas de qualquer serviço e encontre profissionais
           </span>
         </button>
 
         <!-- Botão 2: Prestador de Serviços -->
-        <button onclick="openSection('workers')" class="glass-btn group rounded-3xl p-7 sm:p-9 flex flex-col items-center justify-center text-center min-h-[190px] sm:min-h-[225px] cursor-pointer">
-          <div class="w-14 h-14 rounded-2xl bg-white/10 border border-amber-300/40 flex items-center justify-center mb-4 group-hover:bg-amber-400/20 group-hover:border-amber-300/70 transition-colors">
-            <i data-lucide="user-check" class="w-7 h-7 text-amber-300"></i>
+        <button onclick="openSection('workers')" class="glass-btn group rounded-3xl p-6 sm:p-7 flex flex-col items-center justify-center text-center min-h-[160px] sm:min-h-[185px] cursor-pointer">
+          <div class="w-12 h-12 rounded-2xl bg-white/10 border border-amber-300/45 flex items-center justify-center mb-3 group-hover:bg-amber-400/20 group-hover:border-amber-300/75 transition-colors">
+            <i data-lucide="user-check" class="w-6 h-6 text-amber-300"></i>
           </div>
-          <span class="text-xl sm:text-2xl font-bold tracking-wide text-amber-300 group-hover:text-amber-200 drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">
+          <span class="text-lg sm:text-xl font-bold tracking-wide text-amber-300 group-hover:text-amber-200 drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]">
             Prestador de Serviços
           </span>
-          <span class="mt-2 text-xs sm:text-sm text-stone-200/90 font-light">
+          <span class="mt-1.5 text-xs sm:text-sm text-stone-200/90 font-light">
             Pesquise vagas por segmento ou mostre interesse antecipado
           </span>
         </button>
@@ -137,14 +145,10 @@
       </div>
     </main>
 
-    <!-- Rodapé com botão discreto do Administrador -->
-    <footer class="w-full flex items-end justify-between text-xs text-stone-300/75">
+    <!-- Rodapé -->
+    <footer class="w-full max-w-5xl mx-auto flex items-center justify-between text-xs text-stone-300/80 pt-2">
       <span class="drop-shadow">&copy; 2026 Servicefree</span>
-
-      <button onclick="openAdminModal()" title="Área do Administrador" class="glass-btn px-3.5 py-2 rounded-full flex items-center gap-1.5 text-[11px] text-stone-200/85 hover:text-amber-200 cursor-pointer">
-        <i data-lucide="lock" class="w-3.5 h-3.5 text-amber-300/80"></i>
-        <span>Admin</span>
-      </button>
+      <span class="drop-shadow text-[11px] text-amber-200/80">Plataforma de Serviços</span>
     </footer>
   </div>
 
@@ -864,9 +868,7 @@
 
     const STORAGE_KEY = 'servicefree_system_state_v5';
     const ADMIN_PASS = '7512';
-    // Chave PIX celular no padrão Bacen (+55 + DDD + número)
     const PIX_KEY_PHONE_BACEN = '+5511972168719';
-    // Opcional: informe aqui a URL do seu endpoint/Firebase que consulta o status da cobrança (ex: https://.../check-pix)
     const PIX_STATUS_CHECK_URL = '';
     const WORKER_FEE = 3.50;
     const BAR_FEE = 8.50;
@@ -3421,7 +3423,6 @@
         return data.status === 'paid' || data.status === 'approved' || data.paid === true;
       }
 
-      // Modo de consulta simulada sem backend externo: confirma após a 2ª verificação ou após ~6s
       const elapsedMs = Date.now() - (ctx.openedAt || Date.now());
       return ctx.checksCount >= 2 || elapsedMs >= 6000;
     }
