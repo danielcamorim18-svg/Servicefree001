@@ -24,9 +24,10 @@
       font-family: 'Playfair Display', serif;
     }
     .bar-bg {
-      background-image: url('image_generation_content/11783863156647540669');
+      background-image: url('./fundo-tempestade.jpg'), url('./fundo-tempestade.png'), url('image_generation_content/11783863156647540669');
       background-size: cover;
       background-position: center;
+      background-repeat: no-repeat;
       background-attachment: fixed;
     }
     .glass-btn {
@@ -79,8 +80,8 @@
 <body class="bar-bg min-h-screen text-white relative selection:bg-amber-500/30">
 
   <!-- Sombras suaves nas bordas preservando a visibilidade do fundo -->
-  <div class="fixed inset-0 bg-gradient-to-b from-black/55 via-black/15 to-black/75 pointer-events-none z-0"></div>
-  <div class="fixed inset-0 bg-[radial-gradient(circle_at_center,transparent_35%,rgba(0,0,0,0.55)_100%)] pointer-events-none z-0"></div>
+  <div class="fixed inset-0 bg-gradient-to-b from-black/50 via-black/15 to-black/70 pointer-events-none z-0"></div>
+  <div class="fixed inset-0 bg-[radial-gradient(circle_at_center,transparent_35%,rgba(0,0,0,0.52)_100%)] pointer-events-none z-0"></div>
 
   <!-- ==================== TELA 1: INÍCIO ==================== -->
   <div id="view-home" class="relative z-10 min-h-screen flex flex-col justify-between px-4 py-5 sm:px-8 sm:py-8">
