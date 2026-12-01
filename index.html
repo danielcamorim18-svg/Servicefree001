@@ -4,9 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Servicefree - Conectando Talentos a Vários Serviços</title>
-  <link rel="manifest" href="./manifest.json" />
+  <link rel="manifest" href="./manifest.json?v=6" />
   <meta name="theme-color" content="#d49b35" />
-  <link rel="apple-touch-icon" href="./ícone-512.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./ícone-192.png?v=6" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./ícone-512.png?v=6" />
+  <link rel="apple-touch-icon" href="./ícone-512.png?v=6" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -16,22 +18,24 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    body {
+    html, body {
       font-family: 'Plus Jakarta Sans', sans-serif;
       background-color: #07090f;
+      min-height: 100%;
     }
     .font-display {
       font-family: 'Playfair Display', serif;
     }
     .bar-bg {
-      background-image: url('16186_2.jpg'), url('./fundo-tempestade.jpg'), url('./fundo-tempestade.png'), url('image_generation_content/11783863156647540669');
+      background-color: #07090f;
+      background-image: url('./fundo.jpg'), url('./fundo.png'), url('./16186_2.jpg');
       background-size: cover;
-      background-position: center;
+      background-position: center center;
       background-repeat: no-repeat;
       background-attachment: fixed;
     }
     .glass-btn {
-      background: rgba(12, 16, 26, 0.58);
+      background: rgba(12, 16, 26, 0.56);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       border: 1px solid rgba(255, 255, 255, 0.24);
@@ -43,7 +47,7 @@
       box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.75), 0 0 25px rgba(245, 194, 107, 0.22);
     }
     .glass-panel {
-      background: rgba(10, 13, 22, 0.72);
+      background: rgba(10, 13, 22, 0.70);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(255, 255, 255, 0.18);
@@ -79,9 +83,9 @@
 </head>
 <body class="bar-bg min-h-screen text-white relative selection:bg-amber-500/30">
 
-  <!-- Sombras suaves nas bordas preservando a visibilidade do fundo -->
-  <div class="fixed inset-0 bg-gradient-to-b from-black/50 via-black/15 to-black/70 pointer-events-none z-0"></div>
-  <div class="fixed inset-0 bg-[radial-gradient(circle_at_center,transparent_35%,rgba(0,0,0,0.52)_100%)] pointer-events-none z-0"></div>
+  <!-- Sombras suaves nas bordas preservando o brilho da lâmpada e do raio ao fundo -->
+  <div class="fixed inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/60 pointer-events-none z-0"></div>
+  <div class="fixed inset-0 bg-[radial-gradient(circle_at_center,transparent_42%,rgba(0,0,0,0.45)_100%)] pointer-events-none z-0"></div>
 
   <!-- ==================== TELA 1: INÍCIO ==================== -->
   <div id="view-home" class="relative z-10 min-h-screen flex flex-col justify-between px-4 py-5 sm:px-8 sm:py-8">
@@ -100,18 +104,18 @@
       </div>
 
       <div class="text-center pt-1 sm:pt-2">
-        <h1 class="font-display text-5xl sm:text-7xl md:text-8xl font-bold tracking-tight text-white drop-shadow-[0_6px_28px_rgba(0,0,0,0.9)]">
+        <h1 class="font-display text-5xl sm:text-7xl md:text-8xl font-bold tracking-tight text-white drop-shadow-[0_6px_28px_rgba(0,0,0,0.95)]">
           Service<span class="text-amber-300 italic font-semibold">free</span>
         </h1>
 
-        <p class="mt-2 text-sm sm:text-base text-stone-100/95 max-w-lg mx-auto font-light drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
+        <p class="mt-2 text-sm sm:text-base text-stone-100/95 max-w-lg mx-auto font-light drop-shadow-[0_2px_12px_rgba(0,0,0,0.95)]">
           A conexão imediata entre negócios, estabelecimentos e prestadores de vários segmentos de serviço.
         </p>
       </div>
     </header>
 
-    <!-- Espaçador central para destacar o fundo -->
-    <div class="flex-1 min-h-[120px] sm:min-h-[180px] pointer-events-none"></div>
+    <!-- Espaçador central para destacar a lâmpada e o raio do fundo -->
+    <div class="flex-1 min-h-[140px] sm:min-h-[200px] pointer-events-none"></div>
 
     <!-- Dois botões principais na parte de baixo -->
     <main class="w-full max-w-2xl mx-auto pb-4 fade-in">
@@ -3510,7 +3514,7 @@
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(err => {
+        navigator.serviceWorker.register('./sw.js?v=6').catch(err => {
           console.warn('Falha ao registrar Service Worker:', err);
         });
       });
