@@ -97,10 +97,16 @@
           Serviços Gerais &bull; Negócios &bull; Eventos
         </span>
 
-        <button onclick="openAdminModal()" title="Área do Administrador" class="glass-btn px-3 py-1.5 rounded-full flex items-center gap-1.5 text-[11px] text-stone-200/90 hover:text-amber-200 cursor-pointer shrink-0">
-          <i data-lucide="lock" class="w-3.5 h-3.5 text-amber-300/90"></i>
-          <span>Admin</span>
-        </button>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="firebase-sync-badge" class="glass-btn px-2.5 py-1 rounded-full text-[10px] text-emerald-300 flex items-center gap-1">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
+            <span>Firebase Online</span>
+          </span>
+          <button onclick="openAdminModal()" title="Área do Administrador" class="glass-btn px-3 py-1.5 rounded-full flex items-center gap-1.5 text-[11px] text-stone-200/90 hover:text-amber-200 cursor-pointer shrink-0">
+            <i data-lucide="lock" class="w-3.5 h-3.5 text-amber-300/90"></i>
+            <span>Admin</span>
+          </button>
+        </div>
       </div>
 
       <div class="text-center pt-1 sm:pt-2">
@@ -153,7 +159,7 @@
     <!-- Rodapé -->
     <footer class="w-full max-w-5xl mx-auto flex items-center justify-between text-xs text-stone-300/80 pt-2">
       <span class="drop-shadow">&copy; 2026 Servicefree</span>
-      <span class="drop-shadow text-[11px] text-amber-200/80">Plataforma de Serviços</span>
+      <span class="drop-shadow text-[11px] text-amber-200/80">Plataforma de Serviços &bull; Firebase</span>
     </footer>
   </div>
 
@@ -868,9 +874,82 @@
   <!-- Notificação flutuante -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden glass-panel px-5 py-3 rounded-full text-xs sm:text-sm text-amber-200 border-amber-300/50 shadow-2xl"></div>
 
+  <!-- ==================== FIREBASE REALTIME DATABASE (SINCRONIZAÇÃO GLOBAL EM TEMPO REAL) ==================== -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+    import {
+      getDatabase,
+      ref,
+      set,
+      onValue,
+      get
+    } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+
+    const firebaseConfig = {
+      databaseURL: 'https://servicefree-77ce9-default-rtdb.firebaseio.com',
+      projectId: 'servicefree-77ce9'
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const sharedStateRef = ref(db, 'servicefree/sharedState');
+
+    function setFirebaseBadge(online, labelText) {
+      const badge = document.getElementById('firebase-sync-badge');
+      if (!badge) return;
+      badge.className = online
+        ? 'glass-btn px-2.5 py-1 rounded-full text-[10px] text-emerald-300 flex items-center gap-1'
+        : 'glass-btn px-2.5 py-1 rounded-full text-[10px] text-amber-300 flex items-center gap-1';
+      badge.innerHTML = `
+        <span class="w-2 h-2 rounded-full ${online ? 'bg-emerald-400' : 'bg-amber-400'} inline-block"></span>
+        <span>${labelText || (online ? 'Firebase Online' : 'Local / Offline')}</span>
+      `;
+    }
+
+    window.pushStateToFirebase = async function pushStateToFirebase(payload) {
+      try {
+        await set(sharedStateRef, {
+          ...payload,
+          updatedAt: Date.now(),
+          updatedByClient: window.__SF_CLIENT_ID
+        });
+        setFirebaseBadge(true, 'Firebase Sincronizado');
+      } catch (err) {
+        console.warn('Erro ao enviar para Firebase:', err);
+        setFirebaseBadge(false, 'Salvo Local');
+      }
+    };
+
+    (async function initFirebaseRealtime() {
+      try {
+        const snap = await get(sharedStateRef);
+        if (snap.exists()) {
+          window.applyRemoteFirebaseState(snap.val());
+        } else {
+          await window.pushStateToFirebase(window.getSharedStateSnapshot());
+        }
+        setFirebaseBadge(true, 'Firebase Online');
+      } catch (err) {
+        console.warn('Falha na leitura inicial do Firebase:', err);
+        setFirebaseBadge(false, 'Salvo Local');
+      }
+
+      onValue(sharedStateRef, (snapshot) => {
+        if (!snapshot.exists()) return;
+        const remote = snapshot.val();
+        if (!remote || remote.updatedByClient === window.__SF_CLIENT_ID) return;
+        window.applyRemoteFirebaseState(remote);
+        setFirebaseBadge(true, 'Firebase Ao Vivo');
+      }, () => {
+        setFirebaseBadge(false, 'Salvo Local');
+      });
+    })();
+  </script>
+
   <script>
     lucide.createIcons();
 
+    window.__SF_CLIENT_ID = 'client_' + Math.random().toString(36).slice(2, 10);
     const STORAGE_KEY = 'servicefree_system_state_v5';
     const ADMIN_PASS = '7512';
     const PIX_KEY_PHONE_BACEN = '+5511972168719';
@@ -1097,6 +1176,18 @@
       });
     }
 
+    function getSharedStateSnapshot() {
+      return {
+        jobs,
+        jobDrafts,
+        applications,
+        jobInterests,
+        savedAccounts,
+        adminUsers,
+        userLogs
+      };
+    }
+
     function recordUserLog(userLabel, actionText) {
       userLogs.unshift({
         id: Date.now() + Math.floor(Math.random() * 10000),
@@ -1108,7 +1199,7 @@
       saveSystemState();
     }
 
-    function saveSystemState() {
+    function saveSystemState(skipFirebase = false) {
       const data = {
         jobs,
         jobDrafts,
@@ -1129,7 +1220,42 @@
       } catch (err) {
         // Ignora caso window.name seja restrito
       }
+
+      if (!skipFirebase && typeof window.pushStateToFirebase === 'function') {
+        window.pushStateToFirebase(getSharedStateSnapshot());
+      }
     }
+
+    function applyRemoteFirebaseState(remote) {
+      if (!remote || typeof remote !== 'object') return;
+      if (Array.isArray(remote.jobs)) jobs = remote.jobs;
+      if (Array.isArray(remote.jobDrafts)) jobDrafts = remote.jobDrafts;
+      if (Array.isArray(remote.applications)) applications = remote.applications;
+      if (Array.isArray(remote.jobInterests)) jobInterests = remote.jobInterests;
+      if (Array.isArray(remote.savedAccounts)) savedAccounts = remote.savedAccounts;
+      if (Array.isArray(remote.adminUsers)) adminUsers = remote.adminUsers;
+      if (Array.isArray(remote.userLogs)) userLogs = remote.userLogs;
+
+      saveSystemState(true);
+
+      document.getElementById('bar-jobs-count').textContent = jobs.length;
+      document.getElementById('worker-jobs-count').textContent = jobs.length;
+      updateWorkerAppsCount();
+      updateBarRatingHeader();
+      renderBarQuickRoles();
+      onAnnouncedRoleChange();
+      renderBarDraftsSection();
+      renderBarJobs();
+      renderSearchAvailabilityBox();
+      renderWorkerJobs();
+      renderWorkerApps();
+      renderSavedAccountsList(document.getElementById('saved-login-search')?.value || '');
+      if (!document.getElementById('view-admin').classList.contains('hidden')) {
+        renderAdminPanel();
+      }
+    }
+    window.applyRemoteFirebaseState = applyRemoteFirebaseState;
+    window.getSharedStateSnapshot = getSharedStateSnapshot;
 
     function loadSystemState() {
       let raw = null;
