@@ -180,7 +180,7 @@
 
       <div class="glass-btn px-3.5 py-1.5 rounded-full flex items-center gap-2 text-xs text-amber-200">
         <i data-lucide="store" class="w-3.5 h-3.5"></i>
-        <span id="header-bar-name">Oak &amp; Barrel Lounge Bar</span>
+        <span id="header-bar-name">Minha Empresa</span>
         <span id="header-bar-rating" class="text-amber-300 font-semibold"></span>
       </div>
     </div>
@@ -215,7 +215,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label class="block text-xs uppercase tracking-wider text-amber-200/90 mb-1.5">Nome da Empresa / Local *</label>
-              <input type="text" id="job-venue" value="Oak & Barrel Lounge Bar" required class="glass-input w-full rounded-xl px-4 py-3 text-sm" />
+              <input type="text" id="job-venue" placeholder="Ex: Empresa contratante — Itaquaquecetuba" required class="glass-input w-full rounded-xl px-4 py-3 text-sm" />
             </div>
             <div>
               <label class="block text-xs uppercase tracking-wider text-amber-200/90 mb-1.5">Segmento do Serviço *</label>
@@ -231,7 +231,7 @@
             </div>
             <div>
               <label class="block text-xs uppercase tracking-wider text-amber-200/90 mb-1.5">Vaga / Serviço Anunciado *</label>
-              <input type="text" id="job-role" list="announced-role-suggestions" value="Garçom / Garçonete" oninput="onAnnouncedRoleChange()" onchange="onAnnouncedRoleChange()" placeholder="Ex: Barbeiro, Eletricista, Diarista, Bartender..." required class="glass-input w-full rounded-xl px-4 py-3 text-sm" />
+              <input type="text" id="job-role" list="announced-role-suggestions" oninput="onAnnouncedRoleChange()" onchange="onAnnouncedRoleChange()" placeholder="Ex: Barbeiro, Eletricista, Diarista, Bartender..." required class="glass-input w-full rounded-xl px-4 py-3 text-sm" />
               <datalist id="announced-role-suggestions">
                 <option value="Garçom / Garçonete"></option>
                 <option value="Bartender / Barman"></option>
@@ -257,9 +257,26 @@
           <div id="bar-interested-preview" class="glass-btn rounded-2xl p-4 border-amber-300/40"></div>
 
           <div>
-            <label class="block text-xs uppercase tracking-wider text-amber-200/90 mb-1.5">Endereço Completo (liberado no Dossiê após pagamento das taxas) *</label>
-            <input type="text" id="job-location" placeholder="Ex: Rua Augusta, 1420 - Consolação" required class="glass-input w-full rounded-xl px-4 py-3 text-sm" />
+            <label class="block text-xs uppercase tracking-wider text-amber-200/90 mb-1.5">Endereço / Local da Vaga *</label>
+            <input type="text" id="job-location" placeholder="Ex: Centro, Itaquaquecetuba - SP" required class="glass-input w-full rounded-xl px-4 py-3 text-sm" />
+            <p class="text-[11px] text-stone-400 mt-1">Vaga de empresa parceira: endereço exato liberado no Dossiê após as taxas. Vaga externa (com link/fonte abaixo): local aparece direto no card.</p>
           </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs uppercase tracking-wider text-amber-200/90 mb-1.5">WhatsApp da Empresa (opcional)</label>
+              <input type="tel" id="job-phone" placeholder="Ex: (11) 90000-0000" class="glass-input w-full rounded-xl px-4 py-3 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs uppercase tracking-wider text-amber-200/90 mb-1.5">Link Externo da Vaga (opcional)</label>
+              <input type="url" id="job-external-link" placeholder="Ex: https://www.itaqua.sp.gov.br/seate/vagas.php" class="glass-input w-full rounded-xl px-4 py-3 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs uppercase tracking-wider text-amber-200/90 mb-1.5">Fonte da Vaga (opcional)</label>
+              <input type="text" id="job-source" placeholder="Ex: Vaga do Itaquá Mais Emprego — Prefeitura" class="glass-input w-full rounded-xl px-4 py-3 text-sm" />
+            </div>
+          </div>
+          <p class="text-[11px] text-stone-400 -mt-2">Preenchendo link externo e/ou fonte, a vaga é tratada como <strong class="text-emerald-300">vaga real externa</strong>: o candidato se candidata direto pelo link ou WhatsApp, sem o fluxo de taxas do app.</p>
 
           <!-- Foto do Local / Serviço -->
           <div>
@@ -284,7 +301,7 @@
 
           <div>
             <label class="block text-xs uppercase tracking-wider text-amber-200/90 mb-1.5">O que o profissional vai fazer na função *</label>
-            <textarea id="job-description" rows="3" required class="glass-input w-full rounded-xl px-4 py-3 text-sm">Atendimento às mesas do salão principal, anotação de pedidos, entrega de bebidas e pratos, organização e fechamento da praça.</textarea>
+            <textarea id="job-description" rows="3" required placeholder="Descreva as atividades, requisitos e observações da vaga..." class="glass-input w-full rounded-xl px-4 py-3 text-sm"></textarea>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -295,11 +312,12 @@
                 <option value="Por Serviço / Demanda">Por Serviço / Demanda</option>
                 <option value="Semanal">Semanal</option>
                 <option value="Por Hora">Por Hora</option>
+                <option value="Mensal (CLT)">Mensal (CLT)</option>
               </select>
             </div>
             <div>
               <label class="block text-xs uppercase tracking-wider text-amber-200/90 mb-1.5">Valor a Pagar (R$) *</label>
-              <input type="number" id="job-pay-amount" placeholder="180" value="180" min="1" required class="glass-input w-full rounded-xl px-4 py-3 text-sm" />
+              <input type="number" id="job-pay-amount" placeholder="Ex: 1976" min="1" step="0.01" required class="glass-input w-full rounded-xl px-4 py-3 text-sm" />
             </div>
             <div>
               <label class="block text-xs uppercase tracking-wider text-amber-200/90 mb-1.5">Quando recebe *</label>
@@ -308,6 +326,8 @@
                 <option value="Dinheiro no encerramento">Dinheiro no encerramento</option>
                 <option value="Toda segunda-feira via PIX">Toda segunda-feira via PIX</option>
                 <option value="Em até 24h após conclusão">Em até 24h após conclusão</option>
+                <option value="Salário mensal (CLT)">Salário mensal (CLT)</option>
+                <option value="A combinar">A combinar</option>
               </select>
             </div>
           </div>
@@ -315,15 +335,15 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label class="block text-xs uppercase tracking-wider text-amber-200/90 mb-1.5">Data / Dias *</label>
-              <input type="text" id="job-date" placeholder="Ex: Sexta e Sábado" value="Sexta e Sábado" required class="glass-input w-full rounded-xl px-4 py-3 text-sm" />
+              <input type="text" id="job-date" placeholder="Ex: Segunda a sexta" required class="glass-input w-full rounded-xl px-4 py-3 text-sm" />
             </div>
             <div>
               <label class="block text-xs uppercase tracking-wider text-amber-200/90 mb-1.5">Horário / Período Final *</label>
-              <input type="text" id="job-hours" placeholder="Ex: 18:00 às 02:00" value="18:00 às 02:00" required class="glass-input w-full rounded-xl px-4 py-3 text-sm" />
+              <input type="text" id="job-hours" placeholder="Ex: Horário comercial" required class="glass-input w-full rounded-xl px-4 py-3 text-sm" />
             </div>
             <div>
               <label class="block text-xs uppercase tracking-wider text-amber-200/90 mb-1.5">Vagas Disponíveis *</label>
-              <input type="number" id="job-spots" value="2" min="1" max="30" required class="glass-input w-full rounded-xl px-4 py-3 text-sm" />
+              <input type="number" id="job-spots" value="1" min="1" max="30" required class="glass-input w-full rounded-xl px-4 py-3 text-sm" />
             </div>
           </div>
 
@@ -331,11 +351,11 @@
             <label class="block text-xs uppercase tracking-wider text-amber-200/90 mb-2">Benefícios &amp; Observações</label>
             <div class="flex flex-wrap gap-2.5 text-xs">
               <label class="glass-btn px-3.5 py-2 rounded-full flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" value="Alimentação no local" checked class="accent-amber-400 job-benefit" />
+                <input type="checkbox" value="Alimentação no local" class="accent-amber-400 job-benefit" />
                 <span>Alimentação no local</span>
               </label>
               <label class="glass-btn px-3.5 py-2 rounded-full flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" value="Comissão / Gorjetas" checked class="accent-amber-400 job-benefit" />
+                <input type="checkbox" value="Comissão / Gorjetas" class="accent-amber-400 job-benefit" />
                 <span>Comissão / Gorjetas</span>
               </label>
               <label class="glass-btn px-3.5 py-2 rounded-full flex items-center gap-2 cursor-pointer">
@@ -343,7 +363,7 @@
                 <span>Auxílio Transporte</span>
               </label>
               <label class="glass-btn px-3.5 py-2 rounded-full flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" value="Materiais / EPI fornecidos" checked class="accent-amber-400 job-benefit" />
+                <input type="checkbox" value="Materiais / EPI fornecidos" class="accent-amber-400 job-benefit" />
                 <span>Materiais / EPI fornecidos</span>
               </label>
             </div>
@@ -395,7 +415,7 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label class="block text-xs uppercase tracking-wider text-amber-200/90 mb-1.5">Nome Fantasia</label>
-          <input type="text" id="profile-bar-name" value="Oak & Barrel Lounge Bar" oninput="syncBarName(this.value)" class="glass-input w-full rounded-xl px-4 py-3 text-sm" />
+          <input type="text" id="profile-bar-name" placeholder="Nome da sua empresa" oninput="syncBarName(this.value)" class="glass-input w-full rounded-xl px-4 py-3 text-sm" />
         </div>
         <div>
           <label class="block text-xs uppercase tracking-wider text-amber-200/90 mb-1.5">Ramo / Atuação</label>
@@ -403,11 +423,11 @@
         </div>
         <div>
           <label class="block text-xs uppercase tracking-wider text-amber-200/90 mb-1.5">WhatsApp do Responsável (liberado no Dossiê)</label>
-          <input type="text" id="profile-bar-phone" value="(11) 99842-1190" class="glass-input w-full rounded-xl px-4 py-3 text-sm" />
+          <input type="text" id="profile-bar-phone" placeholder="Ex: (11) 90000-0000" class="glass-input w-full rounded-xl px-4 py-3 text-sm" />
         </div>
         <div>
           <label class="block text-xs uppercase tracking-wider text-amber-200/90 mb-1.5">CNPJ / CPF (Opcional)</label>
-          <input type="text" value="42.819.304/0001-19" class="glass-input w-full rounded-xl px-4 py-3 text-sm" />
+          <input type="text" placeholder="Somente números, se quiser informar" class="glass-input w-full rounded-xl px-4 py-3 text-sm" />
         </div>
       </div>
       <div id="bar-reviews-received" class="mt-6 pt-5 border-t border-white/15"></div>
@@ -994,7 +1014,7 @@
         venuePhone: '(11) 99842-1190',
         segment: 'Gastronomia & Bares',
         role: 'Bartender / Barman',
-        location: 'Rua Augusta, 1420 - Consolação',
+        location: 'Itaquaquecetuba - SP',
         photo: 'https://images.unsplash.com/photo-1572116469696-31de0f17cc34?auto=format&fit=crop&w=800&q=80',
         description: 'Preparo de drinks clássicos e autorais, organização do balcão e atendimento ágil no horário de pico.',
         payType: 'Por Diária / Turno',
@@ -1065,7 +1085,7 @@
         venuePhone: '(11) 99842-1190',
         segment: 'Gastronomia & Bares',
         role: 'Garçom / Garçonete',
-        location: 'Rua Augusta, 1420 - Consolação',
+        location: 'Itaquaquecetuba - SP',
         photo: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&q=80',
         description: roleDescriptions['Garçom / Garçonete'],
         payType: 'Por Diária / Turno',
@@ -1819,7 +1839,7 @@
 
       const isApt = app.status === 'Apto';
       const unlocked = isApt && app.workerFeePaid && app.barFeePaid;
-      const barPhone = job.venuePhone || document.getElementById('profile-bar-phone')?.value || '(11) 99842-1190';
+      const barPhone = job.venuePhone || document.getElementById('profile-bar-phone')?.value.trim() || '';
       const cleanBarPhone = barPhone.replace(/\D/g, '');
       const waBarLink = cleanBarPhone ? `https://wa.me/55${cleanBarPhone}` : '#';
 
@@ -2001,17 +2021,21 @@
         return;
       }
 
+      const extFields = readJobFormFields();
+      if (!validateExternalJobFields(extFields)) return;
       const draft = {
         id: Date.now(),
-        venue: document.getElementById('job-venue').value.trim() || 'Oak & Barrel Lounge Bar',
-        venuePhone: document.getElementById('profile-bar-phone')?.value || '(11) 99842-1190',
+        venue: document.getElementById('job-venue').value.trim() || 'Empresa contratante',
+        venuePhone: extFields.venuePhone,
+        externalLink: extFields.externalLink,
+        source: extFields.source,
         segment,
         role,
         location: document.getElementById('job-location').value.trim() || 'Endereço a confirmar',
         photo: document.getElementById('job-photo-preview').src,
         description: document.getElementById('job-description').value.trim() || roleDescriptions[role] || '',
         payType: document.getElementById('job-pay-type').value,
-        payAmount: document.getElementById('job-pay-amount').value || '180',
+        payAmount: document.getElementById('job-pay-amount').value || '',
         payWhen: document.getElementById('job-pay-when').value,
         date: document.getElementById('job-date').value || 'A combinar',
         hours: document.getElementById('job-hours').value || 'A combinar',
@@ -2036,7 +2060,7 @@
       const newJob = { ...d, id: jobId };
       jobs.unshift(newJob);
 
-      const matchedInterests = getInterestsForRole(d.role);
+      const matchedInterests = isExternalJob(newJob) ? [] : getInterestsForRole(d.role);
       matchedInterests.forEach(it => {
         if (!applications.some(a => a.jobId === jobId && a.workerEmail.toLowerCase() === it.workerEmail.toLowerCase())) {
           applications.unshift({
@@ -2268,11 +2292,15 @@
       const role = document.getElementById('job-role').value.trim();
       const segment = document.getElementById('job-segment').value;
 
+      const extFields = readJobFormFields();
+      if (!validateExternalJobFields(extFields)) return;
       const jobId = Date.now();
       const newJob = {
         id: jobId,
-        venue: document.getElementById('job-venue').value,
-        venuePhone: document.getElementById('profile-bar-phone')?.value || '(11) 99842-1190',
+        venue: document.getElementById('job-venue').value.trim(),
+        venuePhone: extFields.venuePhone,
+        externalLink: extFields.externalLink,
+        source: extFields.source,
         segment,
         role,
         location: document.getElementById('job-location').value,
@@ -2289,7 +2317,7 @@
 
       jobs.unshift(newJob);
 
-      const matchedInterests = getInterestsForRole(role);
+      const matchedInterests = isExternalJob(newJob) ? [] : getInterestsForRole(role);
       matchedInterests.forEach(it => {
         if (!applications.some(a => a.jobId === jobId && a.workerEmail.toLowerCase() === it.workerEmail.toLowerCase())) {
           applications.unshift({
@@ -2325,6 +2353,7 @@
           ? `Vaga publicada! ${matchedInterests.length} candidato(s) que já tinham interesse antecipado já aparecem na vaga.`
           : 'Vaga publicada com sucesso! Já visível para prestadores.'
       );
+      ['job-external-link','job-source','job-phone'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
       switchBarTab('myjobs');
     }
 
@@ -2373,11 +2402,11 @@
       if (!targetJob) {
         targetJob = {
           id: Date.now(),
-          venue: document.getElementById('header-bar-name').textContent || 'Oak & Barrel Lounge Bar',
-          venuePhone: document.getElementById('profile-bar-phone')?.value || '(11) 99842-1190',
+          venue: document.getElementById('header-bar-name').textContent || 'Minha Empresa',
+          venuePhone: document.getElementById('profile-bar-phone')?.value.trim() || '',
           segment: it.segment || 'Gastronomia & Bares',
           role: it.role,
-          location: 'Rua Augusta, 1420 - Consolação',
+          location: 'Itaquaquecetuba - SP',
           photo: samplePhotos[0],
           description: roleDescriptions[it.role] || `Atuação na função de ${it.role}.`,
           payType: 'Por Diária / Turno',
@@ -2618,7 +2647,8 @@
         j.role.toLowerCase().includes(q) ||
         (j.segment || '').toLowerCase().includes(q) ||
         j.venue.toLowerCase().includes(q) ||
-        j.description.toLowerCase().includes(q)
+        j.description.toLowerCase().includes(q) ||
+          (j.source || '').toLowerCase().includes(q)
       );
 
       const alreadyExpressedInterest = workerUser
@@ -3033,6 +3063,62 @@
       document.getElementById('worker-apps-count').textContent = appCount + intCount;
     }
 
+
+    // ===== Vagas reais externas (link/fonte) x vagas de empresas parceiras =====
+    function escapeJobHtml(v) {
+      return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+    function jobExternalLink(job) {
+      const raw = String(job?.externalLink || '').trim();
+      if (!raw) return '';
+      try {
+        const u = new URL(raw);
+        return (u.protocol === 'http:' || u.protocol === 'https:') ? u.href : '';
+      } catch (_) { return ''; }
+    }
+    function isExternalJob(job) {
+      return !!(jobExternalLink(job) || String(job?.source || '').trim());
+    }
+    function jobSourceLabel(job) {
+      const src = String(job?.source || '').trim();
+      if (src) return src;
+      const link = jobExternalLink(job);
+      if (link.includes('itaqua.sp.gov.br')) return 'Vaga do Itaquá Mais Emprego — Prefeitura';
+      return link ? 'Vaga externa — candidatura fora do app' : '';
+    }
+    function jobWhatsAppLink(job) {
+      let digits = String(job?.venuePhone || '').replace(/\D/g, '');
+      if (digits.length < 10) return '';
+      if (!digits.startsWith('55')) digits = '55' + digits;
+      const msg = encodeURIComponent(`Olá! Vi a vaga de ${job.role || ''} (${job.venue || ''}) no ServiçoFree e quero me candidatar.`);
+      return `https://wa.me/${digits}?text=${msg}`;
+    }
+    function formatJobPay(job) {
+      const n = parseFloat(String(job?.payAmount ?? '').replace(',', '.'));
+      const value = Number.isFinite(n)
+        ? n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+        : `R$ ${job?.payAmount ?? ''}`;
+      return job?.payType === 'Mensal (CLT)' ? `${value}/mês` : value;
+    }
+    function readJobFormFields() {
+      const externalLink = document.getElementById('job-external-link')?.value.trim() || '';
+      const source = document.getElementById('job-source')?.value.trim() || '';
+      const phone = document.getElementById('job-phone')?.value.trim()
+        || document.getElementById('profile-bar-phone')?.value.trim() || '';
+      return { externalLink, source, venuePhone: phone };
+    }
+    function validateExternalJobFields(fields) {
+      if (fields.externalLink && !jobExternalLink(fields)) {
+        showToast('Link externo inválido: use um endereço completo começando com https://');
+        return false;
+      }
+      if ((fields.externalLink || fields.source) && !fields.externalLink && !fields.venuePhone) {
+        showToast('Vaga externa precisa de link externo ou WhatsApp da empresa para o candidato chegar nela.');
+        return false;
+      }
+      return true;
+    }
+
     function renderWorkerJobs() {
       const container = document.getElementById('worker-jobs-list');
       document.getElementById('worker-jobs-count').textContent = jobs.length;
@@ -3072,6 +3158,10 @@
       container.innerHTML = filtered.map(job => {
         const myApp = workerUser ? applications.find(a => a.jobId === job.id && a.workerEmail === workerUser.email) : null;
         const unlockedLocation = myApp && myApp.status === 'Apto' && myApp.workerFeePaid && myApp.barFeePaid;
+        const external = isExternalJob(job);
+        const extLink = jobExternalLink(job);
+        const waLink = external ? jobWhatsAppLink(job) : '';
+        const sourceLabel = jobSourceLabel(job);
 
         return `
           <div class="glass-panel rounded-3xl overflow-hidden flex flex-col sm:flex-row">
@@ -3084,15 +3174,16 @@
                     <h3 class="font-display text-xl sm:text-2xl font-bold text-white">${job.role}</h3>
                   </div>
                   <div class="text-right">
-                    <span class="text-xl sm:text-2xl font-bold text-amber-300">R$ ${job.payAmount}</span>
+                    <span class="text-xl sm:text-2xl font-bold text-amber-300">${formatJobPay(job)}</span>
                     <span class="block text-[11px] text-stone-200">${job.payType}</span>
                     <span class="block text-[10px] text-emerald-300">${job.payWhen}</span>
                   </div>
                 </div>
 
+                ${external && sourceLabel ? `<p class="mt-2"><span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-200">${escapeJobHtml(sourceLabel)}</span></p>` : ''}
                 <p class="text-xs text-stone-300 mt-1 flex items-center gap-1.5">
                   <i data-lucide="map-pin" class="w-3.5 h-3.5 text-amber-300"></i>
-                  <span>${unlockedLocation ? job.location : `${job.segment} • Endereço exato liberado no Dossiê após aprovação e taxas`}</span>
+                  <span>${(external || unlockedLocation) ? escapeJobHtml(job.location) : `${job.segment} • Endereço exato liberado no Dossiê após aprovação e taxas`}</span>
                 </p>
 
                 <p class="text-xs sm:text-sm text-stone-200 mt-3 leading-relaxed">${job.description}</p>
@@ -3105,10 +3196,15 @@
               <div class="mt-5 pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
                 <div class="text-xs text-stone-300">
                   <span class="block text-white font-medium">${job.date} &bull; ${job.hours}</span>
-                  <span>${job.spots} vaga(s) aberta(s) &bull; Taxa se Apto: <strong>R$ 3,50</strong></span>
+                  <span>${job.spots} vaga(s) aberta(s)${external ? ' &bull; Candidatura direta, sem taxa do app' : ' &bull; Taxa se Apto: <strong>R$ 3,50</strong>'}</span>
                 </div>
 
-                ${myApp
+                ${external
+                  ? `<span class="flex flex-wrap gap-2">
+                      ${extLink ? `<a href="${extLink}" target="_blank" rel="noopener noreferrer" class="glass-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-emerald-200 border-emerald-400/60 hover:bg-emerald-500/20 flex items-center gap-2 cursor-pointer"><i data-lucide="external-link" class="w-4 h-4"></i><span>Candidatar-se</span></a>` : ''}
+                      ${waLink ? `<a href="${waLink}" target="_blank" rel="noopener noreferrer" class="glass-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-emerald-200 border-emerald-400/60 hover:bg-emerald-500/20 flex items-center gap-2 cursor-pointer"><i data-lucide="message-circle" class="w-4 h-4"></i><span>WhatsApp da Empresa</span></a>` : ''}
+                     </span>`
+                  : myApp
                   ? `<span class="px-4 py-2.5 rounded-xl text-xs font-semibold ${myApp.status === 'Apto' ? 'bg-emerald-500/20 border border-emerald-400/50 text-emerald-200' : 'bg-amber-400/15 border border-amber-300/40 text-amber-200'}">
                       ${myApp.status === 'Apto' ? 'Apto! Veja em Candidaturas' : `Status: ${myApp.status}`}
                      </span>`
