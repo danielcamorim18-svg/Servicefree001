@@ -1442,7 +1442,7 @@
         ? applications.filter(a => a.workerEmail.toLowerCase() === (user.contact || '').toLowerCase() || a.workerName.toLowerCase() === user.name.toLowerCase())
         : applications.filter(a => {
             const j = jobs.find(jobItem => jobItem.id === a.jobId);
-            return j && j.venue.toLowerCase() === user.name.toLowerCase();
+            return j && (j.venue||'').toLowerCase() === user.name.toLowerCase();
           });
 
       const relatedInterests = isWorker
@@ -1450,7 +1450,7 @@
         : [];
 
       const relatedJobs = !isWorker
-        ? jobs.filter(j => j.venue.toLowerCase() === user.name.toLowerCase())
+        ? jobs.filter(j => (j.venue||'').toLowerCase() === user.name.toLowerCase())
         : [];
 
       const relatedLogs = userLogs.filter(l =>
@@ -2398,7 +2398,7 @@
       const it = jobInterests.find(item => item.id === interestId);
       if (!it) return;
 
-      let targetJob = jobs.find(j => j.role.toLowerCase().includes(it.role.toLowerCase()) || it.role.toLowerCase().includes(j.role.toLowerCase()));
+      let targetJob = jobs.find(j => (j.role||'').toLowerCase().includes(it.role.toLowerCase()) || it.role.toLowerCase().includes((j.role||'').toLowerCase()));
       if (!targetJob) {
         targetJob = {
           id: Date.now(),
@@ -2644,10 +2644,10 @@
 
       const q = currentSearchQuery.toLowerCase();
       const matchingJobs = jobs.filter(j =>
-        j.role.toLowerCase().includes(q) ||
+        (j.role||'').toLowerCase().includes(q) ||
         (j.segment || '').toLowerCase().includes(q) ||
-        j.venue.toLowerCase().includes(q) ||
-        j.description.toLowerCase().includes(q) ||
+        (j.venue||'').toLowerCase().includes(q) ||
+        (j.description||'').toLowerCase().includes(q) ||
           (j.source || '').toLowerCase().includes(q)
       );
 
@@ -3130,10 +3130,10 @@
       if (currentSearchQuery) {
         const q = currentSearchQuery.toLowerCase();
         filtered = filtered.filter(j =>
-          j.role.toLowerCase().includes(q) ||
+          (j.role||'').toLowerCase().includes(q) ||
           (j.segment || '').toLowerCase().includes(q) ||
-          j.venue.toLowerCase().includes(q) ||
-          j.description.toLowerCase().includes(q)
+          (j.venue||'').toLowerCase().includes(q) ||
+          (j.description||'').toLowerCase().includes(q)
         );
       }
 
@@ -3189,7 +3189,7 @@
                 <p class="text-xs sm:text-sm text-stone-200 mt-3 leading-relaxed">${job.description}</p>
 
                 <div class="flex flex-wrap gap-1.5 mt-3">
-                  ${job.benefits.map(b => `<span class="text-[11px] bg-white/10 border border-white/15 px-2.5 py-0.5 rounded-full text-stone-200">${b}</span>`).join('')}
+                  ${(Array.isArray(job.benefits)?job.benefits:[]).map(b => `<span class="text-[11px] bg-white/10 border border-white/15 px-2.5 py-0.5 rounded-full text-stone-200">${b}</span>`).join('')}
                 </div>
               </div>
 
