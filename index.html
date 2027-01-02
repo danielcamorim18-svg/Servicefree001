@@ -3429,18 +3429,43 @@
     function escapeJobHtml(v) {
       return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     }
+    // Domínios de spam/estacionados já vistos em vaga cadastrada: nunca abrir.
+    const BLOCKED_EXTERNAL_HOSTS = ['kineticharbor.com'];
+    // Fontes conhecidas de vagas: só nelas um link geral (lista) é confiável.
+    const TRUSTED_JOB_HOST_SUFFIXES = [
+      '.gov.br', 'catho.com.br', 'vagas.com.br', 'infojobs.com.br',
+      'indeed.com.br', 'linkedin.com', 'gupy.io', 'solides.com.br',
+      'empregos.com.br', 'bne.com.br', 'trabalhabrasil.com.br',
+      'jobbol.com.br', 'sine.com.br'
+    ];
+    function externalHost(link) {
+      try { return new URL(link).hostname.toLowerCase().replace(/^www\./, ''); }
+      catch (_) { return ''; }
+    }
+    function isBlockedExternalLink(link) {
+      const host = externalHost(link);
+      return !!host && BLOCKED_EXTERNAL_HOSTS.some(b => host === b || host.endsWith('.' + b));
+    }
+    function isTrustedJobHost(link) {
+      const host = externalHost(link);
+      return !!host && TRUSTED_JOB_HOST_SUFFIXES.some(s => s.startsWith('.') ? host.endsWith(s) : (host === s || host.endsWith('.' + s)));
+    }
     function jobExternalLink(job) {
       const raw = String(job?.externalLink || '').trim();
       if (!raw) return '';
       try {
         const u = new URL(raw);
-        return (u.protocol === 'http:' || u.protocol === 'https:') ? u.href : '';
+        if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
+        if (isBlockedExternalLink(u.href)) return '';
+        return u.href;
       } catch (_) { return ''; }
     }
     function isExternalJob(job) {
       return !!(jobExternalLink(job) || String(job?.source || '').trim());
     }
     function jobSourceLabel(job) {
+      // Não exibir selo de fonte quando o link cadastrado foi removido por não ser confiável.
+      if (String(job?.externalLink || '').trim() && !externalLinkInfo(job).usable) return '';
       const src = String(job?.source || '').trim();
       if (src) return src;
       const link = jobExternalLink(job);
@@ -3480,7 +3505,7 @@
     }
     function externalLinkInfo(job) {
       const link = jobExternalLink(job);
-      if (!link) return { link: '', generic: false, code: '', searchTerm: '' };
+      if (!link) return { link: '', generic: false, code: '', searchTerm: '', trusted: false, usable: false };
       let generic = false;
       try {
         const u = new URL(link);
@@ -3493,11 +3518,21 @@
       } catch (_) {}
       const code = jobSearchCode(job);
       const searchTerm = code || [job?.role, job?.venue].filter(Boolean).join(' — ');
-      return { link, generic, code, searchTerm };
+      const trusted = isTrustedJobHost(link);
+      // Link geral (lista/home) de fonte desconhecida e sem código da vaga
+      // não leva à vaga e pode cair em spam: não mostrar o botão.
+      const usable = !generic || trusted || !!code;
+      return { link, generic, code, searchTerm, trusted, usable };
     }
     function genericLinkWarningHtml(job, compact = false) {
       const info = externalLinkInfo(job);
+      if (!info.link && String(job?.externalLink || '').trim()) {
+        return `<p class="${compact ? 'mt-2 text-[11px]' : 'mt-3 text-xs sm:text-sm'} rounded-xl bg-red-400/15 border border-red-300/50 text-red-100 px-3 py-2 leading-relaxed">⚠️ <strong>Link da fonte removido:</strong> o endereço cadastrado não era confiável. Candidate-se pelo WhatsApp da empresa, se houver.</p>`;
+      }
       if (!info.generic) return '';
+      if (!info.usable) {
+        return `<p class="${compact ? 'mt-2 text-[11px]' : 'mt-3 text-xs sm:text-sm'} rounded-xl bg-red-400/15 border border-red-300/50 text-red-100 px-3 py-2 leading-relaxed">⚠️ <strong>Link da fonte removido:</strong> ele abria uma página geral, sem esta vaga. Candidate-se pelo WhatsApp da empresa, se houver.</p>`;
+      }
       const target = info.code
         ? `procure pelo <strong>código ${escapeJobHtml(info.code)}</strong>`
         : `procure por <strong>${escapeJobHtml(info.searchTerm)}</strong>`;
@@ -3521,8 +3556,8 @@
       const myApp = workerUser ? applications.find(a => a.jobId === job.id && String(a.workerEmail || '').toLowerCase() === String(workerUser.email || '').toLowerCase()) : null;
       if (external) {
         return `<span class="flex flex-wrap gap-2" onclick="event.stopPropagation()">
-          ${info.link ? `<a href="${info.link}" target="_blank" rel="noopener noreferrer" onclick="registerExternalApplication(${job.id}, 'link externo')" class="glass-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-emerald-200 border-emerald-400/60 hover:bg-emerald-500/20 flex items-center gap-2 cursor-pointer"><i data-lucide="external-link" class="w-4 h-4"></i><span>${info.generic ? 'Abrir lista da fonte' : 'Candidatar-se no site'}</span></a>` : ''}
-          ${info.generic ? `<button type="button" onclick="copyJobSearchTerm(${job.id})" class="glass-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-amber-200 border-amber-300/60 cursor-pointer">Copiar ${info.code ? 'código' : 'busca'}</button>` : ''}
+          ${info.usable ? `<a href="${info.link}" target="_blank" rel="noopener noreferrer" onclick="registerExternalApplication(${job.id}, 'link externo')" class="glass-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-emerald-200 border-emerald-400/60 hover:bg-emerald-500/20 flex items-center gap-2 cursor-pointer"><i data-lucide="external-link" class="w-4 h-4"></i><span>${info.generic ? 'Abrir lista da fonte' : 'Candidatar-se no site'}</span></a>` : ''}
+          ${info.generic && info.usable ? `<button type="button" onclick="copyJobSearchTerm(${job.id})" class="glass-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-amber-200 border-amber-300/60 cursor-pointer">Copiar ${info.code ? 'código' : 'busca'}</button>` : ''}
           ${waLink ? `<a href="${waLink}" target="_blank" rel="noopener noreferrer" onclick="registerExternalApplication(${job.id}, 'WhatsApp da empresa')" class="glass-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-emerald-200 border-emerald-400/60 hover:bg-emerald-500/20 flex items-center gap-2 cursor-pointer"><i data-lucide="message-circle" class="w-4 h-4"></i><span>WhatsApp da Empresa</span></a>` : ''}
         </span>`;
       }
@@ -3580,7 +3615,11 @@
     }
     function validateExternalJobFields(fields) {
       if (fields.externalLink && !jobExternalLink(fields)) {
-        showToast('Link externo inválido: use um endereço completo começando com https://');
+        showToast('Link externo inválido ou não confiável: use o endereço direto da vaga, começando com https://');
+        return false;
+      }
+      if (fields.externalLink && !externalLinkInfo(fields).usable) {
+        showToast('Esse link abre só a página geral da fonte, sem a vaga. Cole o link direto da vaga ou deixe só o WhatsApp da empresa.');
         return false;
       }
       if ((fields.externalLink || fields.source) && !fields.externalLink && !fields.venuePhone) {
