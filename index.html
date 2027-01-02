@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Servicefree - Conectando Talentos a Vários Serviços</title>
-  <link rel="manifest" href="./manifest.json?v=6" />
+  <link rel="manifest" href="./manifest.json?v=7" />
   <meta name="theme-color" content="#d49b35" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./ícone-192.png?v=6" />
-  <link rel="icon" type="image/png" sizes="512x512" href="./ícone-512.png?v=6" />
-  <link rel="apple-touch-icon" href="./ícone-512.png?v=6" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=7" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=7" />
+  <link rel="apple-touch-icon" href="./icon-512.png?v=7" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -159,7 +159,7 @@
     <!-- Rodapé -->
     <footer class="w-full max-w-5xl mx-auto flex items-center justify-between text-xs text-stone-300/80 pt-2">
       <span class="drop-shadow">&copy; 2026 Servicefree</span>
-      <span class="drop-shadow text-[11px] text-amber-200/80">Plataforma de Serviços &bull; Firebase</span>
+      <a href="./privacidade.html" class="drop-shadow text-[11px] text-amber-200/80 underline">Termos e Privacidade</a>
     </footer>
   </div>
 
@@ -684,6 +684,33 @@
       </div>
     </div>
 
+
+    <!-- Fila reserva de vagas reais (reposição automática) -->
+    <div class="w-full max-w-5xl mx-auto glass-panel rounded-3xl p-6 mb-8">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div>
+          <h3 class="font-display text-xl font-bold text-white">🔄 Fila Reserva de Vagas Reais</h3>
+          <p class="text-xs text-stone-300">Quando uma vaga é preenchida/encerrada, ela sai e entra automaticamente a próxima vaga real desta fila, do mesmo segmento, já com a foto certa da profissão. Sem reserva, nada é inventado.</p>
+        </div>
+        <span id="reserve-count" class="text-xs text-amber-300 font-semibold">0 na fila</span>
+      </div>
+      <div id="reserve-list" class="space-y-2 mb-4"></div>
+      <form onsubmit="addReserveJob(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <input id="reserve-role" required placeholder="Cargo real (ex: Garçom)" class="glass-input rounded-xl px-3.5 py-2.5 text-xs" />
+        <input id="reserve-venue" required placeholder="Empresa real" class="glass-input rounded-xl px-3.5 py-2.5 text-xs" />
+        <select id="reserve-segment" class="glass-input rounded-xl px-3.5 py-2.5 text-xs">
+          <option>Gastronomia &amp; Bares</option><option>Barbearia &amp; Beleza</option>
+          <option>Casa &amp; Limpeza</option><option>Manutenção &amp; Elétrica</option>
+          <option>Entregas &amp; Logística</option><option>Eventos &amp; Apoio</option>
+          <option>Vendas &amp; Atendimento</option>
+        </select>
+        <input id="reserve-location" placeholder="Cidade/bairro (ex: Itaquá - Centro)" class="glass-input rounded-xl px-3.5 py-2.5 text-xs" />
+        <input id="reserve-pay" placeholder="Salário/valor real (ex: 1800)" class="glass-input rounded-xl px-3.5 py-2.5 text-xs" />
+        <input id="reserve-source" placeholder="Fonte/link da vaga real" class="glass-input rounded-xl px-3.5 py-2.5 text-xs" />
+        <button type="submit" class="sm:col-span-3 bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold rounded-xl py-2.5 text-sm cursor-pointer">Adicionar vaga real à fila reserva</button>
+      </form>
+    </div>
+
     <!-- Logs de atividade persistentes dos usuários -->
     <div class="w-full max-w-5xl mx-auto glass-panel rounded-3xl p-6 mb-8">
       <div class="flex items-center justify-between gap-2 mb-3">
@@ -1200,6 +1227,7 @@
     ];
 
     let jobs = [...defaultJobs];
+    let reserveJobs = []; // Fila reserva: só vagas REAIS pesquisadas aguardando reposição automática
     let jobDrafts = [...defaultDrafts];
     let applications = [];
     let jobInterests = [];
@@ -1230,6 +1258,7 @@
     function getSharedStateSnapshot() {
       return {
         jobs,
+        reserveJobs,
         jobDrafts,
         applications,
         jobInterests,
@@ -1253,6 +1282,7 @@
     function saveSystemState(skipFirebase = false) {
       const data = {
         jobs,
+        reserveJobs,
         jobDrafts,
         applications,
         jobInterests,
@@ -1280,12 +1310,14 @@
     function applyRemoteFirebaseState(remote) {
       if (!remote || typeof remote !== 'object') return;
       if (Array.isArray(remote.jobs)) jobs = remote.jobs;
+      if (Array.isArray(remote.reserveJobs)) reserveJobs = remote.reserveJobs;
       if (Array.isArray(remote.jobDrafts)) jobDrafts = remote.jobDrafts;
       if (Array.isArray(remote.applications)) applications = remote.applications;
       if (Array.isArray(remote.jobInterests)) jobInterests = remote.jobInterests;
       if (Array.isArray(remote.savedAccounts)) savedAccounts = remote.savedAccounts;
       if (Array.isArray(remote.adminUsers)) adminUsers = remote.adminUsers;
       if (Array.isArray(remote.userLogs)) userLogs = remote.userLogs;
+      sweepClosedJobs();
 
       saveSystemState(true);
 
@@ -1323,6 +1355,7 @@
       try {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed.jobs)) jobs = parsed.jobs;
+        if (Array.isArray(parsed.reserveJobs)) reserveJobs = parsed.reserveJobs;
         if (Array.isArray(parsed.jobDrafts)) jobDrafts = parsed.jobDrafts;
         if (Array.isArray(parsed.applications)) applications = parsed.applications;
         if (Array.isArray(parsed.jobInterests)) jobInterests = parsed.jobInterests;
@@ -1639,7 +1672,37 @@
       openSection('bars');
     }
 
+    function renderReserveQueue() {
+      const countEl = document.getElementById('reserve-count');
+      const listEl = document.getElementById('reserve-list');
+      if (!countEl || !listEl) return;
+      countEl.textContent = reserveJobs.length + ' na fila';
+      listEl.innerHTML = reserveJobs.length
+        ? reserveJobs.map((r, i) => `<p class="text-xs text-stone-200 py-1 border-b border-white/10 last:border-0">${i + 1}. <strong>${r.role}</strong> — ${r.venue} [${r.segment || ''}] ${r.location || ''}</p>`).join('')
+        : '<p class="text-xs text-amber-200">⚠️ Fila reserva vazia: quando uma vaga sair, não há vaga real para repor automaticamente ainda. Pesquise vagas reais e adicione aqui.</p>';
+    }
+    function addReserveJob(event) {
+      event.preventDefault();
+      const val = id => document.getElementById(id).value.trim();
+      const job = {
+        id: Date.now() + Math.floor(Math.random() * 10000),
+        role: val('reserve-role'), venue: val('reserve-venue'),
+        segment: val('reserve-segment'), location: val('reserve-location') || 'Itaquaquecetuba - SP',
+        payType: 'Mensal (CLT)', payAmount: val('reserve-pay') || 'A combinar',
+        payWhen: 'Conforme a empresa', date: 'Conforme a empresa', hours: 'Conforme a empresa',
+        spots: 1, benefits: [], description: 'Vaga real pesquisada' + (val('reserve-source') ? '. Fonte: ' + val('reserve-source') : '.'),
+        source: val('reserve-source'), photo: ''
+      };
+      job.photo = getJobPhoto(job);
+      reserveJobs.push(job);
+      recordUserLog('Admin', `Vaga real adicionada à fila reserva: "${job.role}" (${job.venue})`);
+      saveSystemState();
+      renderReserveQueue();
+      event.target.reset();
+      showToast('Vaga real na fila reserva. Ela entra sozinha quando uma do mesmo segmento sair.');
+    }
     function renderAdminPanel() {
+      renderReserveQueue();
       const aptApps = applications.filter(a => a.status === 'Apto');
       const totalFees = aptApps.length * (WORKER_FEE + BAR_FEE);
 
@@ -2388,17 +2451,76 @@
       switchBarTab('myjobs');
     }
 
-    function deleteJob(id) {
+    // ===== AUTOMAÇÃO DE VAGAS: preenchida/encerrada sai e entra outra do mesmo segmento =====
+    // A reposição vem SÓ da fila reserva (reserveJobs), alimentada com vagas reais
+    // pesquisadas (painel Admin). Sem reserva real do segmento, nada é inventado:
+    // a vaga apenas sai e o aviso mostra que a fila está vazia.
+    function normalizeText(t) {
+      return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+    function jobSegmentKey(job) {
+      const seg = normalizeText(job && job.segment);
+      if (seg) return seg;
+      const text = normalizeText(((job && job.role) || '') + ' ' + ((job && job.venue) || ''));
+      const rules = [
+        [/garcom|garconete|bartender|barman|cozinheir|pizzaiolo|forneiro|restaurante|pizzaria|bar\b/, 'gastronomia & bares'],
+        [/barbeir|cabeleireir|beleza|salao/, 'barbearia & beleza'],
+        [/limpeza|faxineir|diarista|servicos gerais/, 'casa & limpeza'],
+        [/eletricista|encanador|manutencao|soldador/, 'manutencao & eletrica'],
+        [/motoboy|entregador|motorista|logistica|estoque/, 'entregas & logistica'],
+        [/ajudante|eventos|promotor/, 'eventos & apoio'],
+        [/vendedor|atendente|caixa|loja|comercial/, 'vendas & atendimento']
+      ];
+      for (const [re, key] of rules) if (re.test(text)) return key;
+      return 'geral';
+    }
+    function promoteReserveJob(closedJob) {
+      const key = jobSegmentKey(closedJob);
+      const idx = reserveJobs.findIndex(r => jobSegmentKey(r) === key &&
+        !jobs.some(j => normalizeText(j.role) === normalizeText(r.role) &&
+                        normalizeText(j.venue) === normalizeText(r.venue)));
+      if (idx < 0) return null;
+      const [reserve] = reserveJobs.splice(idx, 1);
+      const promoted = {
+        ...reserve,
+        id: Date.now() + Math.floor(Math.random() * 10000),
+        benefits: Array.isArray(reserve.benefits) ? reserve.benefits : [],
+        description: reserve.description || '',
+        spots: reserve.spots || 1,
+        promotedAt: new Date().toISOString()
+      };
+      promoted.photo = getJobPhoto(promoted); // foto certa por profissão, automática
+      jobs.unshift(promoted);
+      return promoted;
+    }
+    function closeJob(id, reason) {
       const job = jobs.find(j => j.id === id);
+      if (!job) return;
       jobs = jobs.filter(j => j.id !== id);
       applications = applications.filter(a => a.jobId !== id);
-      recordUserLog('Empresa', `Encerrou a vaga "${job ? job.role : id}"`);
+      const promoted = promoteReserveJob(job);
+      recordUserLog('Sistema', `Vaga "${job.role}" ${reason === 'preenchida' ? 'preenchida' : 'encerrada'} e removida.` +
+        (promoted ? ` Reposição automática do mesmo segmento: "${promoted.role}" (${promoted.venue}).`
+                  : ' Fila reserva do segmento vazia: nenhuma vaga real para repor.'));
       saveSystemState();
       document.getElementById('bar-jobs-count').textContent = jobs.length;
       document.getElementById('worker-jobs-count').textContent = jobs.length;
       renderBarJobs();
-      showToast('Vaga encerrada.');
+      renderWorkerJobs();
+      showToast(promoted
+        ? `✅ Vaga ${reason}. Entrou automaticamente outra do mesmo segmento: ${promoted.role} — ${promoted.venue}.`
+        : `Vaga ${reason} e removida. Fila reserva deste segmento vazia — nenhuma vaga real para repor ainda.`);
     }
+    function deleteJob(id) { closeJob(id, 'encerrada'); }
+    function markJobFilled(id) { closeJob(id, 'preenchida'); }
+    // Se uma vaga chegar marcada como preenchida/encerrada (ex.: pelo banco), sai sozinha.
+    function sweepClosedJobs() {
+      const closed = jobs.filter(j => ['preenchida','encerrada','filled','closed']
+        .includes(normalizeText(j.status)));
+      closed.forEach(j => closeJob(j.id, normalizeText(j.status) === 'preenchida' ? 'preenchida' : 'encerrada'));
+      return closed.length;
+    }
+    window.sweepClosedJobs = sweepClosedJobs;
 
     function setCandidateAptitude(appId, aptitudeStatus) {
       const app = applications.find(a => a.id === appId);
@@ -2556,7 +2678,7 @@
                   </div>
                   <div class="mt-4 pt-3 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-300">
                     <span>${job.date} &bull; ${job.hours} &bull; <strong>${job.spots} vaga(s)</strong></span>
-                    <span class="flex gap-3"><button onclick="changeJobPhoto(${job.id})" class="text-amber-300 hover:text-amber-200 underline cursor-pointer">Trocar foto</button><button onclick="deleteJob(${job.id})" class="text-red-300 hover:text-red-200 underline cursor-pointer">Encerrar vaga</button></span>
+                    <span class="flex gap-3"><button onclick="changeJobPhoto(${job.id})" class="text-amber-300 hover:text-amber-200 underline cursor-pointer">Trocar foto</button><button onclick="markJobFilled(${job.id})" class="text-emerald-300 hover:text-emerald-200 underline cursor-pointer">✅ Preenchida</button><button onclick="deleteJob(${job.id})" class="text-red-300 hover:text-red-200 underline cursor-pointer">Encerrar vaga</button></span>
                   </div>
                 </div>
               </div>
@@ -3803,7 +3925,7 @@
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=6').catch(err => {
+        navigator.serviceWorker.register('./sw.js?v=7').catch(err => {
           console.warn('Falha ao registrar Service Worker:', err);
         });
       });
