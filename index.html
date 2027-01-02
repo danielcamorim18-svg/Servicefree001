@@ -690,7 +690,7 @@
       <div class="flex items-center justify-between gap-2 mb-3">
         <div>
           <h3 class="font-display text-xl font-bold text-white">🔄 Fila Reserva de Vagas Reais</h3>
-          <p class="text-xs text-stone-300">Quando uma vaga é preenchida/encerrada, ela sai e entra automaticamente a próxima vaga real desta fila, do mesmo segmento, já com a foto certa da profissão. Sem reserva, nada é inventado.</p>
+          <p class="text-xs text-stone-300">Quando a empresa/pessoa confirma que uma vaga foi preenchida (ou ela é encerrada), ela sai e entra automaticamente a próxima vaga real desta fila, do mesmo segmento, já com a foto certa da profissão. Sem reserva, nada é inventado.</p>
         </div>
         <span id="reserve-count" class="text-xs text-amber-300 font-semibold">0 na fila</span>
       </div>
@@ -832,6 +832,42 @@
         <button type="submit" class="glass-btn w-full py-3.5 rounded-xl text-sm font-semibold text-amber-200 border-amber-300/60 hover:bg-amber-400/20 cursor-pointer">
           Enviar Avaliação
         </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRMAR VAGA PREENCHIDA ==================== -->
+  <div id="filled-confirm-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-panel w-full max-w-md rounded-3xl p-6 sm:p-7 fade-in relative">
+      <button type="button" onclick="closeFilledConfirmModal()" class="absolute top-4 right-4 text-stone-300 hover:text-white cursor-pointer" aria-label="Fechar">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <h3 class="font-display text-2xl font-bold text-white mb-1">✅ Confirmar vaga preenchida</h3>
+      <p id="filled-confirm-target" class="text-xs text-amber-300 mb-3"></p>
+      <p class="text-xs sm:text-sm text-stone-200 leading-relaxed mb-5">
+        A vaga <strong class="text-white">só sai do sistema depois desta confirmação</strong> da empresa/pessoa responsável.
+        Ao confirmar, ela é removida e entra automaticamente outra vaga real do mesmo segmento da fila reserva, já com a foto certa da profissão (se houver reserva; nada é inventado).
+        Se cancelar, a vaga continua ativa.
+      </p>
+
+      <form onsubmit="confirmJobFilled(event)" class="space-y-4">
+        <div>
+          <label for="filled-confirm-by" class="block text-xs uppercase tracking-wider text-amber-200/90 mb-1.5">Empresa / pessoa que confirma *</label>
+          <input type="text" id="filled-confirm-by" required placeholder="Nome da empresa ou da pessoa responsável" class="glass-input w-full rounded-xl px-4 py-3 text-sm" />
+        </div>
+        <label class="flex items-start gap-3 text-xs sm:text-sm text-stone-200 leading-relaxed cursor-pointer">
+          <input type="checkbox" id="filled-confirm-check" required class="mt-0.5 w-4 h-4 accent-emerald-400 cursor-pointer" />
+          <span>Confirmo que esta vaga foi preenchida e pode sair do sistema.</span>
+        </label>
+        <div class="flex gap-3">
+          <button type="button" onclick="closeFilledConfirmModal()" class="glass-btn flex-1 py-3.5 rounded-xl text-sm font-semibold text-stone-200 cursor-pointer">
+            Cancelar
+          </button>
+          <button type="submit" class="flex-1 py-3.5 rounded-xl text-sm font-bold bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 hover:bg-emerald-500/35 cursor-pointer">
+            Confirmar preenchida
+          </button>
+        </div>
       </form>
     </div>
   </div>
@@ -2493,13 +2529,19 @@
       jobs.unshift(promoted);
       return promoted;
     }
-    function closeJob(id, reason) {
+    function closeJob(id, reason, confirmation) {
       const job = jobs.find(j => j.id === id);
-      if (!job) return;
+      if (!job) return false;
+      // Vaga preenchida SÓ sai após confirmação da empresa/pessoa responsável.
+      const filledConfirmation = confirmation || job.filledConfirmation;
+      if (reason === 'preenchida' && !(filledConfirmation && filledConfirmation.confirmed === true)) {
+        showToast('Confirme primeiro que a vaga foi preenchida. Sem a confirmação, ela continua ativa.');
+        return false;
+      }
       jobs = jobs.filter(j => j.id !== id);
       applications = applications.filter(a => a.jobId !== id);
       const promoted = promoteReserveJob(job);
-      recordUserLog('Sistema', `Vaga "${job.role}" ${reason === 'preenchida' ? 'preenchida' : 'encerrada'} e removida.` +
+      recordUserLog('Sistema', `Vaga "${job.role}" ${reason === 'preenchida' ? `preenchida (confirmado por ${filledConfirmation.confirmedBy || job.venue || 'empresa/pessoa responsável'})` : 'encerrada'} e removida.` +
         (promoted ? ` Reposição automática do mesmo segmento: "${promoted.role}" (${promoted.venue}).`
                   : ' Fila reserva do segmento vazia: nenhuma vaga real para repor.'));
       saveSystemState();
@@ -2508,16 +2550,67 @@
       renderBarJobs();
       renderWorkerJobs();
       showToast(promoted
-        ? `✅ Vaga ${reason}. Entrou automaticamente outra do mesmo segmento: ${promoted.role} — ${promoted.venue}.`
-        : `Vaga ${reason} e removida. Fila reserva deste segmento vazia — nenhuma vaga real para repor ainda.`);
+        ? `✅ Vaga ${reason} confirmada. Entrou automaticamente outra do mesmo segmento: ${promoted.role} — ${promoted.venue}.`
+        : `Vaga ${reason} confirmada e removida. Fila reserva deste segmento vazia — nenhuma vaga real para repor ainda.`);
+      return true;
     }
     function deleteJob(id) { closeJob(id, 'encerrada'); }
-    function markJobFilled(id) { closeJob(id, 'preenchida'); }
-    // Se uma vaga chegar marcada como preenchida/encerrada (ex.: pelo banco), sai sozinha.
+
+    // Quem preencheu a vaga confirma primeiro; só então ela sai e a reposição entra.
+    let pendingFilledJobId = null;
+    function markJobFilled(id) {
+      const job = jobs.find(j => j.id === id);
+      if (!job) return;
+      pendingFilledJobId = id;
+      document.getElementById('filled-confirm-target').textContent =
+        `Vaga: ${job.role} — ${job.venue}${job.location ? ' • ' + job.location : ''}`;
+      const byEl = document.getElementById('filled-confirm-by');
+      const profileName = (document.getElementById('profile-bar-name') || {}).value || '';
+      byEl.value = profileName.trim() || job.venue || '';
+      document.getElementById('filled-confirm-check').checked = false;
+      document.getElementById('filled-confirm-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+      byEl.focus();
+    }
+    function closeFilledConfirmModal() {
+      pendingFilledJobId = null;
+      document.getElementById('filled-confirm-modal').classList.add('hidden');
+    }
+    function confirmJobFilled(event) {
+      event.preventDefault();
+      const job = jobs.find(j => j.id === pendingFilledJobId);
+      if (!job) { closeFilledConfirmModal(); return; }
+      const confirmedBy = document.getElementById('filled-confirm-by').value.trim();
+      const checked = document.getElementById('filled-confirm-check').checked;
+      if (!confirmedBy || !checked) {
+        showToast('Informe quem confirma e marque a confirmação de vaga preenchida.');
+        return;
+      }
+      const confirmation = {
+        confirmed: true,
+        confirmedBy,
+        confirmedAt: new Date().toISOString(),
+        source: 'empresa/pessoa'
+      };
+      job.filledConfirmation = confirmation;
+      const id = job.id;
+      closeFilledConfirmModal();
+      closeJob(id, 'preenchida', confirmation);
+    }
+
+    // Vaga marcada preenchida no banco só sai se houver confirmação registrada;
+    // sem confirmação ela continua ativa aguardando a empresa/pessoa confirmar.
     function sweepClosedJobs() {
-      const closed = jobs.filter(j => ['preenchida','encerrada','filled','closed']
-        .includes(normalizeText(j.status)));
-      closed.forEach(j => closeJob(j.id, normalizeText(j.status) === 'preenchida' ? 'preenchida' : 'encerrada'));
+      const closed = jobs.filter(j => {
+        const st = normalizeText(j.status);
+        if (['encerrada','closed'].includes(st)) return true;
+        if (['preenchida','filled'].includes(st)) {
+          return !!(j.filledConfirmation && j.filledConfirmation.confirmed === true);
+        }
+        return false;
+      });
+      closed.forEach(j => closeJob(j.id,
+        ['preenchida','filled'].includes(normalizeText(j.status)) ? 'preenchida' : 'encerrada'));
       return closed.length;
     }
     window.sweepClosedJobs = sweepClosedJobs;
@@ -2678,7 +2771,7 @@
                   </div>
                   <div class="mt-4 pt-3 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-300">
                     <span>${job.date} &bull; ${job.hours} &bull; <strong>${job.spots} vaga(s)</strong></span>
-                    <span class="flex gap-3"><button onclick="changeJobPhoto(${job.id})" class="text-amber-300 hover:text-amber-200 underline cursor-pointer">Trocar foto</button><button onclick="markJobFilled(${job.id})" class="text-emerald-300 hover:text-emerald-200 underline cursor-pointer">✅ Preenchida</button><button onclick="deleteJob(${job.id})" class="text-red-300 hover:text-red-200 underline cursor-pointer">Encerrar vaga</button></span>
+                    <span class="flex gap-3"><button onclick="changeJobPhoto(${job.id})" class="text-amber-300 hover:text-amber-200 underline cursor-pointer">Trocar foto</button><button onclick="markJobFilled(${job.id})" class="text-emerald-300 hover:text-emerald-200 underline cursor-pointer">✅ Confirmar preenchida</button><button onclick="deleteJob(${job.id})" class="text-red-300 hover:text-red-200 underline cursor-pointer">Encerrar vaga</button></span>
                   </div>
                 </div>
               </div>
