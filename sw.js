@@ -1,5 +1,5 @@
-// ServiçoFree - service worker (cache v8)
-const CACHE = 'servicofree-v8';
+// ServiçoFree - service worker (cache v9)
+const CACHE = 'servicofree-v9';
 const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './privacidade.html'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
