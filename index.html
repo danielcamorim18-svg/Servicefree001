@@ -996,6 +996,37 @@
     ];
     let currentSampleIndex = 0;
 
+    // Foto certa por profissão (arquivos em ./fotos/). Só entra quando a vaga
+    // ainda tem foto genérica/padrão; foto trocada pelo admin é preservada.
+    const JOB_PHOTO_RULES = [
+      [/pizzaiolo|pizza/, 'pizzaiolo'], [/garcom|garconete|bartender|barman/, 'garcom'],
+      [/cozinheir|auxiliar de cozinha|cozinha/, 'cozinha'], [/forneiro|padaria|padeiro/, 'forneiro'],
+      [/enfermagem|enfermeir|saude/, 'enfermagem'], [/soldador|solda/, 'soldador'],
+      [/motoboy|entregador/, 'motoboy'], [/motorista/, 'motorista'],
+      [/caixa|supermercado/, 'caixa'], [/cobranca/, 'cobranca'],
+      [/promotor/, 'promotor'], [/vendedor|vendedora|vendas/, 'vendedor'],
+      [/loja|petz|\bpet\b/, 'loja'], [/cantina|escolar|escola/, 'escola'],
+      [/recursos humanos|\brh\b|administrativo|comercial/, 'rh'],
+      [/qualidade|inspetor/, 'qualidade'], [/manutencao|eletricista|encanador/, 'manutencao'],
+      [/estoque|conferente|expedicao|camara fria/, 'estoque'],
+      [/logistica|logistico|transpaleteira|operacional/, 'logistica'],
+      [/producao|operador de maquina|misturadeira|fabrica|industria/, 'producao'],
+      [/porteiro|vigia|seguranca/, 'porteiro'],
+      [/limpeza|faxineir|diarista|servicos gerais/, 'limpeza'],
+      [/ajudante|auxiliar geral|geral/, 'ajudante'],
+      [/atendente|atendimento|recepcionista/, 'atendente']
+    ];
+    function getJobPhoto(job) {
+      const current = (job && job.photo) || '';
+      const isGeneric = !current || samplePhotos.includes(current) ||
+        /images\.unsplash\.com\/photo-(1572116469696|1585747860715|1555396273)/.test(current);
+      if (!isGeneric) return current; // foto do admin/empresa preservada
+      const text = ((job && (job.role || job.title || '')) + ' ' + (job && job.venue || ''))
+        .toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      for (const [re, name] of JOB_PHOTO_RULES) if (re.test(text)) return './fotos/' + name + '.jpg';
+      return './fotos/geral.jpg';
+    }
+
     const roleDescriptions = {
       'Garçom / Garçonete': 'Atendimento às mesas do salão principal, anotação de pedidos, entrega de bebidas e pratos, organização e fechamento da praça.',
       'Bartender / Barman': 'Preparo de coquetéis clássicos e autorais, mise en place do balcão, controle de insumos e atendimento no turno.',
@@ -2505,7 +2536,7 @@
           return `
             <div class="glass-panel rounded-3xl overflow-hidden">
               <div class="flex flex-col sm:flex-row">
-                <img src="${job.photo}" alt="${job.venue}" class="w-full sm:w-48 h-44 sm:h-auto object-cover" />
+                <img src="${getJobPhoto(job)}" alt="${job.venue}" class="w-full sm:w-48 h-44 sm:h-auto object-cover" />
                 <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between">
                   <div>
                     <div class="flex flex-wrap items-start justify-between gap-2">
@@ -3201,7 +3232,7 @@
 
         return `
           <div class="glass-panel rounded-3xl overflow-hidden flex flex-col sm:flex-row">
-            <img src="${job.photo}" alt="${job.venue}" class="w-full sm:w-52 h-48 sm:h-auto object-cover" />
+            <img src="${getJobPhoto(job)}" alt="${job.venue}" class="w-full sm:w-52 h-48 sm:h-auto object-cover" />
             <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between">
               <div>
                 <div class="flex flex-wrap items-start justify-between gap-2">
@@ -3306,7 +3337,7 @@
           <div class="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-4">
               <div class="flex items-center gap-4">
-                <img src="${job.photo}" alt="${job.venue}" class="w-16 h-16 rounded-2xl object-cover border border-white/20" />
+                <img src="${getJobPhoto(job)}" alt="${job.venue}" class="w-16 h-16 rounded-2xl object-cover border border-white/20" />
                 <div>
                   <span class="text-xs text-amber-300 font-semibold">${job.venue} &bull; ${job.segment || 'Serviços'}</span>
                   <h4 class="font-display text-lg font-bold text-white">${job.role}</h4>
