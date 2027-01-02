@@ -316,8 +316,8 @@
               </select>
             </div>
             <div>
-              <label class="block text-xs uppercase tracking-wider text-amber-200/90 mb-1.5">Valor a Pagar (R$) *</label>
-              <input type="number" id="job-pay-amount" placeholder="Ex: 1976" min="1" step="0.01" required class="glass-input w-full rounded-xl px-4 py-3 text-sm" />
+              <label class="block text-xs uppercase tracking-wider text-amber-200/90 mb-1.5">Valor a Pagar (R$) — deixe vazio se for a combinar</label>
+              <input type="number" id="job-pay-amount" placeholder="Ex: 1976 ou vazio = A combinar" min="1" step="0.01" class="glass-input w-full rounded-xl px-4 py-3 text-sm" />
             </div>
             <div>
               <label class="block text-xs uppercase tracking-wider text-amber-200/90 mb-1.5">Quando recebe *</label>
@@ -478,6 +478,7 @@
           </p>
         </div>
 
+        <div class="flex flex-col items-stretch gap-2 shrink-0">
         <button onclick="openGoogleAuthModal()" class="glass-btn shrink-0 px-6 py-4 rounded-2xl flex items-center gap-3 text-sm sm:text-base font-semibold text-white border-amber-300/60 hover:bg-white/15 cursor-pointer">
           <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24">
             <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
@@ -487,6 +488,8 @@
           </svg>
           <span>Continuar com Google</span>
         </button>
+        <button type="button" onclick="dismissGoogleCta()" class="text-xs text-stone-300 hover:text-white underline cursor-pointer py-1">Agora não — ver as vagas sem cadastro</button>
+        </div>
       </div>
     </div>
 
@@ -954,6 +957,16 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: DETALHE DA VAGA ==================== -->
+  <div id="job-detail-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4" onclick="if(event.target===this) closeJobDetail()">
+    <div class="glass-panel w-full max-w-2xl rounded-3xl overflow-hidden fade-in relative max-h-[92vh] overflow-y-auto">
+      <button type="button" onclick="closeJobDetail()" class="absolute top-4 right-4 z-10 glass-btn w-10 h-10 rounded-full flex items-center justify-center text-stone-200 hover:text-white cursor-pointer" aria-label="Fechar detalhes">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <div id="job-detail-content"></div>
+    </div>
+  </div>
+
   <!-- Notificação flutuante -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden glass-panel px-5 py-3 rounded-full text-xs sm:text-sm text-amber-200 border-amber-300/50 shadow-2xl"></div>
 
@@ -1034,6 +1047,22 @@
 
     window.__SF_CLIENT_ID = 'client_' + Math.random().toString(36).slice(2, 10);
     const STORAGE_KEY = 'servicefree_system_state_v5';
+    const PREFS_KEY = 'servicefree_user_prefs_v1'; // só neste aparelho: nunca vai para o Firebase compartilhado
+    let userPrefs = { section: '', googleDismissed: false, externalApplications: [] };
+    function loadUserPrefs() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
+        if (parsed && typeof parsed === 'object') {
+          userPrefs.section = ['bars','workers','home'].includes(parsed.section) ? parsed.section : '';
+          userPrefs.googleDismissed = !!parsed.googleDismissed;
+          userPrefs.externalApplications = Array.isArray(parsed.externalApplications) ? parsed.externalApplications : [];
+        }
+      } catch (_) {}
+    }
+    function saveUserPrefs() {
+      try { localStorage.setItem(PREFS_KEY, JSON.stringify(userPrefs)); } catch (_) {}
+    }
+    loadUserPrefs();
     const ADMIN_PASS = '7512';
     const PIX_KEY_PHONE_BACEN = '+5511972168719';
     const PIX_STATUS_CHECK_URL = '';
@@ -1112,7 +1141,7 @@
         photo: 'https://images.unsplash.com/photo-1572116469696-31de0f17cc34?auto=format&fit=crop&w=800&q=80',
         description: 'Preparo de drinks clássicos e autorais, organização do balcão e atendimento ágil no horário de pico.',
         payType: 'Por Diária / Turno',
-        payAmount: '220',
+        payAmount: 'A combinar',
         payWhen: 'PIX ao final do turno',
         date: 'Sexta e Sábado',
         hours: '19:00 às 03:00',
@@ -1129,7 +1158,7 @@
         photo: 'https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=800&q=80',
         description: 'Atendimento na cadeira, cortes modernos, degradê, barba e finalização com foco em fidelização.',
         payType: 'Por Diária / Turno',
-        payAmount: '190',
+        payAmount: 'A combinar',
         payWhen: 'PIX ao final do turno',
         date: 'Quinta a Sábado',
         hours: '09:00 às 19:00',
@@ -1146,7 +1175,7 @@
         photo: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=800&q=80',
         description: 'Limpeza completa residencial/comercial, organização de cômodos e higienização de superfícies.',
         payType: 'Por Serviço / Demanda',
-        payAmount: '170',
+        payAmount: 'A combinar',
         payWhen: 'PIX ao final do serviço',
         date: 'Terça e Quinta',
         hours: '08:00 às 16:00',
@@ -1163,7 +1192,7 @@
         photo: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&q=80',
         description: 'Atendimento de mesas na área externa, serviço de chopp e porções, organização da praça.',
         payType: 'Semanal',
-        payAmount: '680',
+        payAmount: 'A combinar',
         payWhen: 'Toda segunda-feira via PIX',
         date: 'Quinta a Domingo',
         hours: '17:30 às 00:30',
@@ -1183,7 +1212,7 @@
         photo: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&q=80',
         description: roleDescriptions['Garçom / Garçonete'],
         payType: 'Por Diária / Turno',
-        payAmount: '180',
+        payAmount: 'A combinar',
         payWhen: 'PIX ao final do serviço',
         date: 'Sexta e Sábado',
         hours: '18:00 às 02:00',
@@ -1419,13 +1448,21 @@
     renderBarQuickRoles();
     onAnnouncedRoleChange();
     renderBarDraftsSection();
+    updateGoogleCtaVisibility();
+    if (userPrefs.section === 'bars' || userPrefs.section === 'workers') {
+      openSection(userPrefs.section, { remember: false, instant: true });
+    }
 
-    function openSection(section) {
+    function openSection(section, options = {}) {
       ['view-home', 'view-bars', 'view-workers', 'view-admin'].forEach(id => {
         document.getElementById(id).classList.add('hidden');
       });
       document.getElementById('view-' + section).classList.remove('hidden');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (options.remember !== false && ['home','bars','workers'].includes(section)) {
+        userPrefs.section = section;
+        saveUserPrefs();
+      }
+      window.scrollTo({ top: 0, behavior: options.instant ? 'auto' : 'smooth' });
 
       updateBarRatingHeader();
       if (section === 'bars') {
@@ -1435,6 +1472,7 @@
         renderBarJobs();
       }
       if (section === 'workers') {
+        updateGoogleCtaVisibility();
         renderSearchAvailabilityBox();
         renderWorkerJobs();
         renderWorkerApps();
@@ -1633,7 +1671,7 @@
             <div class="glass-btn rounded-2xl p-3.5">
               <span class="text-stone-400 block text-[10px] uppercase mb-1.5">Vagas Publicadas (${relatedJobs.length})</span>
               ${relatedJobs.length ? relatedJobs.map(j => `
-                <p class="text-stone-200 py-1 border-b border-white/10 last:border-0">• <strong>${j.role}</strong> [${j.segment}] — R$ ${j.payAmount} (${j.payType})</p>
+                <p class="text-stone-200 py-1 border-b border-white/10 last:border-0">• <strong>${j.role}</strong> [${j.segment}] — ${formatJobPay(j)} (${j.payType})</p>
               `).join('') : `<p class="text-stone-400">Nenhuma vaga ativa no momento.</p>`}
             </div>
           `}
@@ -1888,7 +1926,7 @@
             <div class="glass-btn rounded-2xl p-3.5">
               <span class="text-stone-400 block text-[10px] uppercase">Vaga Vinculada</span>
               <strong class="text-white text-sm">${job.role} &bull; ${job.venue}</strong>
-              <span class="block text-stone-300 mt-0.5">${job.segment} &bull; ${job.date} (${job.hours}) — R$ ${job.payAmount}</span>
+              <span class="block text-stone-300 mt-0.5">${job.segment} &bull; ${job.date} (${job.hours}) — ${formatJobPay(job)}</span>
             </div>
           ` : ''}
         </div>
@@ -2026,7 +2064,7 @@
           <div class="glass-btn rounded-2xl p-3.5">
             <span class="text-stone-400 block text-[10px] uppercase">Dias &amp; Horários Finais de Comparecimento</span>
             <strong class="text-white text-sm">${job.date} &bull; ${job.hours}</strong>
-            <span class="block text-amber-200 mt-0.5">Pagamento combinado: R$ ${job.payAmount} (${job.payType} — ${job.payWhen})</span>
+            <span class="block text-amber-200 mt-0.5">Pagamento combinado: ${formatJobPay(job)} (${job.payType} — ${job.payWhen})</span>
           </div>
 
           <div class="glass-btn rounded-2xl p-3.5 flex items-center justify-between gap-2">
@@ -2165,7 +2203,7 @@
         photo: document.getElementById('job-photo-preview').src,
         description: document.getElementById('job-description').value.trim() || roleDescriptions[role] || '',
         payType: document.getElementById('job-pay-type').value,
-        payAmount: document.getElementById('job-pay-amount').value || '',
+        payAmount: document.getElementById('job-pay-amount').value || 'A combinar',
         payWhen: document.getElementById('job-pay-when').value,
         date: document.getElementById('job-date').value || 'A combinar',
         hours: document.getElementById('job-hours').value || 'A combinar',
@@ -2281,7 +2319,7 @@
                 </span>
               </div>
               <h4 class="font-display text-lg font-bold text-white mt-1">${d.role}</h4>
-              <p class="text-xs text-stone-300">${d.venue} &bull; R$ ${d.payAmount} (${d.payType}) &bull; ${d.date} (${d.hours})</p>
+              <p class="text-xs text-stone-300">${d.venue} &bull; ${formatJobPay(d)} (${d.payType}) &bull; ${d.date} (${d.hours})</p>
             </div>
 
             <div class="flex items-center gap-2">
@@ -2437,7 +2475,7 @@
         photo: document.getElementById('job-photo-preview').src,
         description: document.getElementById('job-description').value,
         payType: document.getElementById('job-pay-type').value,
-        payAmount: document.getElementById('job-pay-amount').value,
+        payAmount: document.getElementById('job-pay-amount').value || 'A combinar',
         payWhen: document.getElementById('job-pay-when').value,
         date: document.getElementById('job-date').value,
         hours: document.getElementById('job-hours').value,
@@ -2656,7 +2694,7 @@
           photo: samplePhotos[0],
           description: roleDescriptions[it.role] || `Atuação na função de ${it.role}.`,
           payType: 'Por Diária / Turno',
-          payAmount: '180',
+          payAmount: 'A combinar',
           payWhen: 'PIX ao final do serviço',
           date: 'Próximo período',
           hours: '18:00 às 02:00',
@@ -2760,14 +2798,16 @@
                         <h3 class="font-display text-xl sm:text-2xl font-bold text-white">${job.role}</h3>
                       </div>
                       <div class="text-right">
-                        <span class="text-lg sm:text-xl font-bold text-amber-300">R$ ${job.payAmount}</span>
+                        <span class="text-lg sm:text-xl font-bold text-amber-300">${formatJobPay(job)}</span>
                         <span class="block text-[11px] text-stone-300">${job.payType}</span>
                       </div>
                     </div>
                     <p class="text-xs text-stone-300 mt-1 flex items-center gap-1.5">
                       <i data-lucide="map-pin" class="w-3.5 h-3.5 text-amber-300"></i> ${job.location}
                     </p>
-                    <p class="text-xs sm:text-sm text-stone-200 mt-3 leading-relaxed">${job.description}</p>
+                    <p class="text-xs sm:text-sm text-stone-200 mt-3 leading-relaxed">${escapeJobHtml(job.description || '')}</p>
+                ${genericLinkWarningHtml(job, true)}
+                <button type="button" onclick="event.stopPropagation(); openJobDetail(${job.id})" class="mt-3 text-xs font-semibold text-amber-300 underline cursor-pointer">Ver detalhes da vaga</button>
                   </div>
                   <div class="mt-4 pt-3 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-300">
                     <span>${job.date} &bull; ${job.hours} &bull; <strong>${job.spots} vaga(s)</strong></span>
@@ -3039,10 +3079,27 @@
       setTimeout(() => document.getElementById('saved-login-search').focus(), 100);
     }
 
+    function updateGoogleCtaVisibility() {
+      const cta = document.getElementById('worker-google-cta');
+      if (!cta) return;
+      // Cadastro é uma vez só: logado OU dispensado ("Agora não"/fechar/sair) não repete em aba nem reload.
+      cta.classList.toggle('hidden', !!workerUser || !!userPrefs.googleDismissed);
+    }
+    function dismissGoogleCta() {
+      userPrefs.googleDismissed = true;
+      saveUserPrefs();
+      updateGoogleCtaVisibility();
+      showToast('Tudo bem! Você pode ver as vagas e se candidatar nos links externos sem cadastro.');
+    }
     function closeGoogleAuthModal() {
       document.getElementById('google-auth-modal').classList.add('hidden');
       pendingApplyJobId = null;
       pendingInterestRole = null;
+      if (!workerUser) {
+        userPrefs.googleDismissed = true;
+        saveUserPrefs();
+        updateGoogleCtaVisibility();
+      }
     }
 
     function filterSavedLogins(query) {
@@ -3144,7 +3201,7 @@
     }
 
     function applyLoggedWorkerUI() {
-      if (!workerUser) return;
+      if (!workerUser) { updateGoogleCtaVisibility(); return; }
       document.getElementById('worker-google-cta').classList.add('hidden');
       document.getElementById('worker-google-badge').innerHTML = `
         <div class="glass-btn px-3.5 py-1.5 rounded-full flex items-center gap-2.5 text-xs">
@@ -3163,6 +3220,8 @@
 
     function confirmGooglePermission() {
       workerUser = { ...pendingGoogleUser, lastLogin: nowFormatted() };
+      userPrefs.googleDismissed = false;
+      saveUserPrefs();
       document.getElementById('google-auth-modal').classList.add('hidden');
 
       const savedIdx = savedAccounts.findIndex(a => a.email.toLowerCase() === workerUser.email.toLowerCase());
@@ -3219,9 +3278,11 @@
       }
       recordUserLog(prevName, 'Saiu da sessão (cadastro e logs permanecem salvos na área de Salvos)');
       workerUser = null;
+      userPrefs.googleDismissed = true; // sair não faz o banner voltar a insistir
+      saveUserPrefs();
       saveSystemState();
 
-      document.getElementById('worker-google-cta').classList.remove('hidden');
+      updateGoogleCtaVisibility();
       document.getElementById('worker-google-badge').innerHTML = `
         <button onclick="openGoogleAuthModal()" class="glass-btn px-4 py-2 rounded-full flex items-center gap-2 text-xs font-medium text-white cursor-pointer">
           <span>Conectar com Google</span>
@@ -3242,6 +3303,7 @@
       document.getElementById('worker-panel-' + tab).classList.remove('hidden');
       document.getElementById('tab-worker-' + tab).classList.add('tab-active');
 
+      updateGoogleCtaVisibility();
       if (tab === 'jobs') {
         renderSearchAvailabilityBox();
         renderWorkerJobs();
@@ -3335,14 +3397,31 @@
       saveSystemState();
     }
 
+    function myApplicationCount() {
+      const internal = workerUser
+        ? applications.filter(a => String(a.workerEmail || '').toLowerCase() === String(workerUser.email || '').toLowerCase()).length
+        : 0;
+      const externalIds = new Set((userPrefs.externalApplications || []).map(a => String(a.jobId)));
+      // Não conta interesse antecipado nem candidatura de outra pessoa: só as deste usuário/aparelho.
+      return internal + externalIds.size;
+    }
     function updateWorkerAppsCount() {
-      const appCount = workerUser
-        ? applications.filter(a => a.workerEmail === workerUser.email).length
-        : applications.length;
-      const intCount = workerUser
-        ? jobInterests.filter(it => it.workerEmail === workerUser.email).length
-        : jobInterests.length;
-      document.getElementById('worker-apps-count').textContent = appCount + intCount;
+      const el = document.getElementById('worker-apps-count');
+      if (el) el.textContent = myApplicationCount();
+    }
+    function registerExternalApplication(jobId, channel) {
+      const job = jobs.find(j => String(j.id) === String(jobId));
+      if (!job) return;
+      if (!Array.isArray(userPrefs.externalApplications)) userPrefs.externalApplications = [];
+      if (!userPrefs.externalApplications.some(a => String(a.jobId) === String(jobId))) {
+        userPrefs.externalApplications.unshift({
+          jobId: job.id, role: job.role || 'Vaga', venue: job.venue || '',
+          channel: channel || 'link externo', at: nowFormatted()
+        });
+        saveUserPrefs();
+      }
+      updateWorkerAppsCount();
+      renderWorkerApps();
     }
 
 
@@ -3376,11 +3455,121 @@
       return `https://wa.me/${digits}?text=${msg}`;
     }
     function formatJobPay(job) {
-      const n = parseFloat(String(job?.payAmount ?? '').replace(',', '.'));
-      const value = Number.isFinite(n)
-        ? n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
-        : `R$ ${job?.payAmount ?? ''}`;
+      const raw = String(job?.payAmount ?? '').trim();
+      const allText = normalizeText([raw, job?.payType, job?.payWhen, job?.description, job?.source].join(' '));
+      const salaryNotInformed = !raw || /^(a combinar|nao informado|não informado|0|0,00|r\$\s*0([,.]00)?)$/i.test(raw)
+        || /(salario|remuneracao|valor)[^.;]{0,40}(a combinar|nao informado|a definir)/.test(allText)
+        || /a combinar/.test(normalizeText(job?.payType || ''));
+      if (salaryNotInformed) return 'A combinar';
+      // Aceita 1840, 1840.00, 1.840,00 e R$ 1.840,00 sem transformar em valor fictício.
+      const cleaned = raw.replace(/[^\d.,]/g, '');
+      const normalized = cleaned.includes(',')
+        ? cleaned.replace(/\./g, '').replace(',', '.')
+        : cleaned;
+      const n = parseFloat(normalized);
+      if (!Number.isFinite(n) || n <= 0) return 'A combinar';
+      const value = n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
       return job?.payType === 'Mensal (CLT)' ? `${value}/mês` : value;
+    }
+    function jobSearchCode(job) {
+      const direct = String(job?.code || job?.jobCode || job?.codigo || '').trim();
+      if (direct) return direct;
+      const text = [job?.description, job?.source, job?.role, job?.venue].filter(Boolean).join(' ');
+      const m = text.match(/(?:c[oó]digo|cod\.?|vaga\s*(?:n[ºo.]?|#)?)\s*[:#nºo.-]*\s*([A-Za-z0-9][A-Za-z0-9._\/-]{1,30})/i);
+      return m ? m[1].replace(/[.,;:]$/, '') : '';
+    }
+    function externalLinkInfo(job) {
+      const link = jobExternalLink(job);
+      if (!link) return { link: '', generic: false, code: '', searchTerm: '' };
+      let generic = false;
+      try {
+        const u = new URL(link);
+        const path = u.pathname.toLowerCase().replace(/\/+$/, '');
+        const meaningfulParams = [...u.searchParams.keys()].filter(k => !['page','pagina','p','utm_source','utm_medium','utm_campaign'].includes(k.toLowerCase()));
+        generic = meaningfulParams.length === 0 && (
+          path === '' || /\/(vagas?|empregos?|oportunidades?|trabalhe-conosco)(\.php|\.html?|\.aspx)?$/.test(path)
+          || /\/(seate|vagas\.php)$/.test(path)
+        );
+      } catch (_) {}
+      const code = jobSearchCode(job);
+      const searchTerm = code || [job?.role, job?.venue].filter(Boolean).join(' — ');
+      return { link, generic, code, searchTerm };
+    }
+    function genericLinkWarningHtml(job, compact = false) {
+      const info = externalLinkInfo(job);
+      if (!info.generic) return '';
+      const target = info.code
+        ? `procure pelo <strong>código ${escapeJobHtml(info.code)}</strong>`
+        : `procure por <strong>${escapeJobHtml(info.searchTerm)}</strong>`;
+      return `<p class="${compact ? 'mt-2 text-[11px]' : 'mt-3 text-xs sm:text-sm'} rounded-xl bg-amber-400/15 border border-amber-300/50 text-amber-100 px-3 py-2 leading-relaxed">⚠️ <strong>Link geral da fonte:</strong> ele abre a lista de vagas, não esta vaga direto. Ao abrir, ${target} na busca da página.</p>`;
+    }
+    async function copyJobSearchTerm(jobId) {
+      const job = jobs.find(j => String(j.id) === String(jobId));
+      if (!job) return;
+      const term = externalLinkInfo(job).searchTerm;
+      try {
+        await navigator.clipboard.writeText(term);
+        showToast(`Copiado para buscar na fonte: ${term}`);
+      } catch (_) {
+        showToast(`Busque na fonte por: ${term}`);
+      }
+    }
+    function jobDetailActionsHtml(job) {
+      const external = isExternalJob(job);
+      const info = externalLinkInfo(job);
+      const waLink = external ? jobWhatsAppLink(job) : '';
+      const myApp = workerUser ? applications.find(a => a.jobId === job.id && String(a.workerEmail || '').toLowerCase() === String(workerUser.email || '').toLowerCase()) : null;
+      if (external) {
+        return `<span class="flex flex-wrap gap-2" onclick="event.stopPropagation()">
+          ${info.link ? `<a href="${info.link}" target="_blank" rel="noopener noreferrer" onclick="registerExternalApplication(${job.id}, 'link externo')" class="glass-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-emerald-200 border-emerald-400/60 hover:bg-emerald-500/20 flex items-center gap-2 cursor-pointer"><i data-lucide="external-link" class="w-4 h-4"></i><span>${info.generic ? 'Abrir lista da fonte' : 'Candidatar-se no site'}</span></a>` : ''}
+          ${info.generic ? `<button type="button" onclick="copyJobSearchTerm(${job.id})" class="glass-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-amber-200 border-amber-300/60 cursor-pointer">Copiar ${info.code ? 'código' : 'busca'}</button>` : ''}
+          ${waLink ? `<a href="${waLink}" target="_blank" rel="noopener noreferrer" onclick="registerExternalApplication(${job.id}, 'WhatsApp da empresa')" class="glass-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-emerald-200 border-emerald-400/60 hover:bg-emerald-500/20 flex items-center gap-2 cursor-pointer"><i data-lucide="message-circle" class="w-4 h-4"></i><span>WhatsApp da Empresa</span></a>` : ''}
+        </span>`;
+      }
+      if (myApp) return `<span class="px-4 py-2.5 rounded-xl text-xs font-semibold ${myApp.status === 'Apto' ? 'bg-emerald-500/20 border border-emerald-400/50 text-emerald-200' : 'bg-amber-400/15 border border-amber-300/40 text-amber-200'}">${myApp.status === 'Apto' ? 'Apto! Veja em Candidaturas' : `Status: ${escapeJobHtml(myApp.status)}`}</span>`;
+      return `<button type="button" onclick="event.stopPropagation(); applyToJob(${job.id})" class="glass-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-amber-200 border-amber-300/60 hover:bg-amber-400/20 flex items-center gap-2 cursor-pointer"><i data-lucide="zap" class="w-4 h-4"></i><span>${workerUser ? 'Candidatar-se pelo App' : 'Entrar e Candidatar'}</span></button>`;
+    }
+    function openJobDetail(jobId) {
+      const job = jobs.find(j => String(j.id) === String(jobId));
+      if (!job) return;
+      const external = isExternalJob(job);
+      const sourceLabel = jobSourceLabel(job);
+      const appCount = applications.filter(a => String(a.jobId) === String(job.id)).length;
+      const benefits = Array.isArray(job.benefits) ? job.benefits : [];
+      document.getElementById('job-detail-content').innerHTML = `
+        <img src="${getJobPhoto(job)}" alt="${escapeJobHtml(job.venue || 'Vaga')}" class="w-full h-56 sm:h-72 object-cover" />
+        <div class="p-5 sm:p-7 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <span class="text-[11px] uppercase tracking-wider text-amber-300 font-semibold">${escapeJobHtml(job.venue || '')} &bull; ${escapeJobHtml(job.segment || 'Serviços')}</span>
+              <h3 class="font-display text-2xl sm:text-3xl font-bold text-white">${escapeJobHtml(job.role || 'Vaga')}</h3>
+            </div>
+            <div class="text-right">
+              <span class="text-2xl font-bold text-amber-300">${formatJobPay(job)}</span>
+              <span class="block text-[11px] text-stone-200">${escapeJobHtml(job.payType || '')}</span>
+              <span class="block text-[10px] text-emerald-300">${escapeJobHtml(job.payWhen || '')}</span>
+            </div>
+          </div>
+          ${external && sourceLabel ? `<p><span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-200">${escapeJobHtml(sourceLabel)}</span></p>` : ''}
+          ${genericLinkWarningHtml(job)}
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm text-stone-200">
+            <p>📍 ${escapeJobHtml(job.location || 'Local a confirmar')}</p>
+            <p>🗓️ ${escapeJobHtml(job.date || 'A combinar')} &bull; ${escapeJobHtml(job.hours || 'A combinar')}</p>
+            <p>👥 ${escapeJobHtml(job.spots || 1)} vaga(s) aberta(s)</p>
+            <p>📨 Candidaturas pelo app: ${appCount}</p>
+          </div>
+          <p class="text-sm text-stone-100 leading-relaxed whitespace-pre-line">${escapeJobHtml(job.description || 'Sem descrição detalhada.')}</p>
+          ${benefits.length ? `<div class="flex flex-wrap gap-1.5">${benefits.map(b => `<span class="text-[11px] bg-white/10 border border-white/15 px-2.5 py-0.5 rounded-full text-stone-200">${escapeJobHtml(b)}</span>`).join('')}</div>` : ''}
+          <div class="pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
+            <span class="text-xs text-stone-300">${external ? 'Candidatura direta na fonte, sem taxa do app.' : 'Taxa somente se for aprovado como Apto.'}</span>
+            ${jobDetailActionsHtml(job)}
+          </div>
+        </div>`;
+      document.getElementById('job-detail-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+    function closeJobDetail() {
+      document.getElementById('job-detail-modal').classList.add('hidden');
     }
     function readJobFormFields() {
       const externalLink = document.getElementById('job-external-link')?.value.trim() || '';
@@ -3446,8 +3635,8 @@
         const sourceLabel = jobSourceLabel(job);
 
         return `
-          <div class="glass-panel rounded-3xl overflow-hidden flex flex-col sm:flex-row">
-            <img src="${getJobPhoto(job)}" alt="${job.venue}" class="w-full sm:w-52 h-48 sm:h-auto object-cover" />
+          <div class="glass-panel rounded-3xl overflow-hidden flex flex-col sm:flex-row cursor-pointer hover:border-amber-300/50 transition-colors" role="button" tabindex="0" aria-label="Ver detalhes da vaga ${escapeJobHtml(job.role || '')}" onclick="openJobDetail(${job.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openJobDetail(${job.id});}">
+            <img src="${getJobPhoto(job)}" alt="${escapeJobHtml(job.venue || '')}" class="w-full sm:w-52 h-48 sm:h-auto object-cover" />
             <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between">
               <div>
                 <div class="flex flex-wrap items-start justify-between gap-2">
@@ -3468,7 +3657,9 @@
                   <span>${(external || unlockedLocation) ? escapeJobHtml(job.location) : `${job.segment} • Endereço exato liberado no Dossiê após aprovação e taxas`}</span>
                 </p>
 
-                <p class="text-xs sm:text-sm text-stone-200 mt-3 leading-relaxed">${job.description}</p>
+                <p class="text-xs sm:text-sm text-stone-200 mt-3 leading-relaxed">${escapeJobHtml(job.description || '')}</p>
+                ${genericLinkWarningHtml(job, true)}
+                <button type="button" onclick="event.stopPropagation(); openJobDetail(${job.id})" class="mt-3 text-xs font-semibold text-amber-300 underline cursor-pointer">Ver detalhes da vaga</button>
 
                 <div class="flex flex-wrap gap-1.5 mt-3">
                   ${(Array.isArray(job.benefits)?job.benefits:[]).map(b => `<span class="text-[11px] bg-white/10 border border-white/15 px-2.5 py-0.5 rounded-full text-stone-200">${b}</span>`).join('')}
@@ -3481,20 +3672,7 @@
                   <span>${job.spots} vaga(s) aberta(s)${external ? ' &bull; Candidatura direta, sem taxa do app' : ' &bull; Taxa se Apto: <strong>R$ 3,50</strong>'}</span>
                 </div>
 
-                ${external
-                  ? `<span class="flex flex-wrap gap-2">
-                      ${extLink ? `<a href="${extLink}" target="_blank" rel="noopener noreferrer" class="glass-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-emerald-200 border-emerald-400/60 hover:bg-emerald-500/20 flex items-center gap-2 cursor-pointer"><i data-lucide="external-link" class="w-4 h-4"></i><span>Candidatar-se</span></a>` : ''}
-                      ${waLink ? `<a href="${waLink}" target="_blank" rel="noopener noreferrer" class="glass-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-emerald-200 border-emerald-400/60 hover:bg-emerald-500/20 flex items-center gap-2 cursor-pointer"><i data-lucide="message-circle" class="w-4 h-4"></i><span>WhatsApp da Empresa</span></a>` : ''}
-                     </span>`
-                  : myApp
-                  ? `<span class="px-4 py-2.5 rounded-xl text-xs font-semibold ${myApp.status === 'Apto' ? 'bg-emerald-500/20 border border-emerald-400/50 text-emerald-200' : 'bg-amber-400/15 border border-amber-300/40 text-amber-200'}">
-                      ${myApp.status === 'Apto' ? 'Apto! Veja em Candidaturas' : `Status: ${myApp.status}`}
-                     </span>`
-                  : `<button onclick="applyToJob(${job.id})" class="glass-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-amber-200 border-amber-300/60 hover:bg-amber-400/20 flex items-center gap-2 cursor-pointer">
-                      <i data-lucide="zap" class="w-4 h-4"></i>
-                      <span>${workerUser ? 'Candidatar-se pelo App' : 'Entrar com Google e Candidatar'}</span>
-                     </button>`
-                }
+                ${jobDetailActionsHtml(job)}
               </div>
             </div>
           </div>
@@ -3508,12 +3686,13 @@
       const container = document.getElementById('worker-apps-list');
 
       const myInterests = workerUser
-        ? jobInterests.filter(it => it.workerEmail.toLowerCase() === workerUser.email.toLowerCase())
-        : jobInterests;
+        ? jobInterests.filter(it => String(it.workerEmail || '').toLowerCase() === String(workerUser.email || '').toLowerCase())
+        : [];
 
       const myApps = workerUser
-        ? applications.filter(a => a.workerEmail === workerUser.email)
-        : applications;
+        ? applications.filter(a => String(a.workerEmail || '').toLowerCase() === String(workerUser.email || '').toLowerCase())
+        : [];
+      const externalApps = Array.isArray(userPrefs.externalApplications) ? userPrefs.externalApplications : [];
 
       updateWorkerAppsCount();
 
@@ -3537,12 +3716,19 @@
         interestsContainer.innerHTML = '';
       }
 
+      const externalHtml = externalApps.length ? `
+        <div class="glass-panel rounded-3xl p-5 space-y-2.5">
+          <h4 class="font-display text-lg font-bold text-emerald-300">Candidaturas externas iniciadas (${externalApps.length})</h4>
+          <p class="text-xs text-stone-300">Registradas neste aparelho quando você abriu o link/WhatsApp da fonte. A confirmação final é no site da empresa/prefeitura.</p>
+          ${externalApps.map(a => `<div class="glass-btn rounded-2xl p-3 text-xs"><strong class="text-white text-sm">${escapeJobHtml(a.role || 'Vaga')}</strong><span class="block text-stone-300">${escapeJobHtml(a.venue || '')} &bull; ${escapeJobHtml(a.channel || 'link externo')} &bull; ${escapeJobHtml(a.at || '')}</span></div>`).join('')}
+        </div>` : '';
       if (!myApps.length) {
-        container.innerHTML = `<div class="glass-panel rounded-3xl p-8 text-center text-sm text-stone-300">Você ainda não se candidatou a nenhuma vaga.</div>`;
+        container.innerHTML = externalHtml + `<div class="glass-panel rounded-3xl p-8 text-center text-sm text-stone-300">${workerUser ? 'Você ainda não se candidatou pelo app a nenhuma vaga.' : 'Sem cadastro, suas candidaturas externas ficam registradas acima neste aparelho. Para candidaturas pelo app, entre uma vez com Google.'}</div>`;
+        lucide.createIcons();
         return;
       }
 
-      container.innerHTML = myApps.map(app => {
+      container.innerHTML = externalHtml + myApps.map(app => {
         const job = jobs.find(j => j.id === app.jobId);
         if (!job) return '';
         const isApt = app.status === 'Apto';
@@ -3556,7 +3742,7 @@
                 <div>
                   <span class="text-xs text-amber-300 font-semibold">${job.venue} &bull; ${job.segment || 'Serviços'}</span>
                   <h4 class="font-display text-lg font-bold text-white">${job.role}</h4>
-                  <p class="text-xs text-stone-300">${job.date} &bull; ${job.hours} &bull; <strong>R$ ${job.payAmount}</strong></p>
+                  <p class="text-xs text-stone-300">${job.date} &bull; ${job.hours} &bull; <strong>${formatJobPay(job)}</strong></p>
                 </div>
               </div>
 
